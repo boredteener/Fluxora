@@ -163,7 +163,10 @@ extension Renderer {
                 bands.append((Ring(out: 0, z: front, normal: Vec2(n, -n)), Ring(out: bevel, z: front + bevel, normal: Vec2(n, -n))))
                 bands.append((Ring(out: bevel, z: back - bevel, normal: Vec2(n, n)), Ring(out: 0, z: back, normal: Vec2(n, n))))
             } else {
-                let arc = (0...parts).map { i -> Ring in let a = Double(i) / Double(parts) * .pi / 2; return Ring(out: bevel * sin(a), z: front + bevel * (1 - cos(a)), normal: Vec2(sin(a), -cos(a))) }
+                let arc = (0...parts).map { i -> Ring in
+                    let a: Double = Double(i) / Double(parts) * Double.pi / 2, s = sin(a), c = cos(a)
+                    return Ring(out: bevel * s, z: front + bevel * (1 - c), normal: Vec2(s, -c))
+                }
                 for i in 0..<parts {
                     bands.append((arc[i], arc[i + 1]))
                     bands.append((Ring(out: arc[i + 1].out, z: -arc[i + 1].z, normal: Vec2(arc[i + 1].normal.x, -arc[i + 1].normal.y)), Ring(out: arc[i].out, z: -arc[i].z, normal: Vec2(arc[i].normal.x, -arc[i].normal.y))))

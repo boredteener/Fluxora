@@ -264,7 +264,11 @@ struct TextLayout {
         let index = units.index[s.unit]!, n = units.count[s.unit]!, amount = v.s(s.amount) / 100
         if s.kind == .wiggly {
             let rate = v.s(s.wigglesPerSecond), together = min(max(v.s(s.correlation) / 100, 0), 1), t = v.time * rate
-            return (0..<count).map { smoothNoise(t + Double(index[$0]) * (1 - together) * 1.37, Double(s.seed) * 3.1 + (together >= 1 ? 0 : Double(index[$0]) * (1 - together) * 7.7)) * amount }
+            let apart: Double = max(1 - together, 0), seed: Double = Double(s.seed) * 3.1
+            return (0..<count).map { i -> Double in
+                let place: Double = Double(index[i]) * apart
+                return smoothNoise(t + place * 1.37, seed + place * 7.7) * amount
+            }
         }
         var order = Array(0..<n)
         if s.randomizesOrder { order.sort { steppedRandom(Double($0), Double(s.seed) + 0.5) < steppedRandom(Double($1), Double(s.seed) + 0.5) } }

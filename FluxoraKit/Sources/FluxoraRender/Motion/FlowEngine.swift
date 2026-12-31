@@ -236,7 +236,11 @@ struct FrameSignature {
     }
 
     /// Average brightness change per sample, 0...1.
-    func difference(_ o: FrameSignature) -> Float { zip(luma, o.luma).reduce(0) { $0 + abs($1.0 - $1.1) } / Float(luma.count) }
+    func difference(_ o: FrameSignature) -> Float {
+        var sum: Float = 0
+        for i in 0..<min(luma.count, o.luma.count) { sum += abs(luma[i] - o.luma[i]) }
+        return sum / Float(max(luma.count, 1))
+    }
 
     /// 0 for the same scene, 100 for nothing in common. Uses how much of each tone there is, so fast movement alone does not count as a cut.
     func cutScore(_ o: FrameSignature) -> Double {
@@ -246,8 +250,9 @@ struct FrameSignature {
             for (x, y) in zip(a, b) { carry = carry * 0.5 + (x - y); sum += abs(carry) }
             return min(sum / Float(luma.count), 1)
         }
-        let moved = min(difference(o) * 4, 1)
-        return Double((distance(histogram, o.histogram) * 0.6 + distance(chroma, o.chroma) * 0.4) * (0.35 + 0.65 * moved)) * 130
+        let moved: Float = min(difference(o) * 4, 1), tones: Float = distance(histogram, o.histogram), colors: Float = distance(chroma, o.chroma)
+        let mix: Float = tones * 0.6 + colors * 0.4, weight: Float = 0.35 + 0.65 * moved
+        return Double(mix * weight) * 130
     }
 
     func isRepeat(of o: FrameSignature) -> Bool { difference(o) < 0.0012 }
