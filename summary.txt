@@ -1,0 +1,4 @@
+suites: FluxoraCoreTests  exit: 65  seconds: 53
+FluxoraRender/Spatial/Particles.swift:102:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+--- tests
+** TEST FAILED **

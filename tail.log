@@ -1,0 +1,736 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test -scheme FluxoraKit-Package -destination platform=macOS,arch=arm64 -derivedDataPath ../build/dd "-only-testing:FluxoraCoreTests" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    COMPILER_INDEX_STORE_ENABLE = NO
+
+Resolve Package Graph
+2026-12-31 21:59:34.744 xcodebuild[1157:6472] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+
+
+Resolved source packages:
+  FluxoraKit: /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:macOS, arch:arm64, id:942697f0097f7a63e590054f8138e4e2915a5003, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Mac Catalyst, id:942697f0097f7a63e590054f8138e4e2915a5003, name:My Mac }
+{ platform:macOS, arch:arm64, variant:DriverKit, id:942697f0097f7a63e590054f8138e4e2915a5003, name:My Mac }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:942697f0097f7a63e590054f8138e4e2915a5003, name:My Mac }
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (7 targets)
+    Target 'FluxoraRender' in project 'FluxoraKit'
+        ➜ Explicit dependency on target 'FluxoraRender' in project 'FluxoraKit'
+        ➜ Explicit dependency on target 'FluxoraKit_FluxoraRender' in project 'FluxoraKit'
+        ➜ Explicit dependency on target 'FluxoraCore' in project 'FluxoraKit'
+    Target 'FluxoraCore' in project 'FluxoraKit'
+        ➜ Explicit dependency on target 'FluxoraCore' in project 'FluxoraKit'
+    Target 'FluxoraRenderTests' in project 'FluxoraKit'
+        ➜ Explicit dependency on target 'FluxoraCore' in project 'FluxoraKit'
+        ➜ Explicit dependency on target 'FluxoraRender' in project 'FluxoraKit'
+    Target 'FluxoraRender' in project 'FluxoraKit'
+        ➜ Explicit dependency on target 'FluxoraKit_FluxoraRender' in project 'FluxoraKit'
+        ➜ Explicit dependency on target 'FluxoraCore' in project 'FluxoraKit'
+    Target 'FluxoraKit_FluxoraRender' in project 'FluxoraKit' (no dependencies)
+    Target 'FluxoraCoreTests' in project 'FluxoraKit'
+        ➜ Explicit dependency on target 'FluxoraCore' in project 'FluxoraKit'
+    Target 'FluxoraCore' in project 'FluxoraKit' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 7566f53347af1043e114b7347da8d68c
+Build description path: /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/XCBuildData/7566f53347af1043e114b7347da8d68c.xcbuilddata
+ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk /Users/runner/work/Fluxora/Fluxora/build/dd/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -o /Users/runner/work/Fluxora/Fluxora/build/dd/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    builtin-create-build-directory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products
+
+CreateBuildDirectory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    builtin-create-build-directory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex
+
+CreateBuildDirectory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    builtin-create-build-directory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    builtin-create-build-directory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    builtin-create-build-directory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug
+
+CreateBuildDirectory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    builtin-create-build-directory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug
+
+CreateBuildDirectory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/PackageFrameworks
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    builtin-create-build-directory /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/PackageFrameworks
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/empty-FluxoraRenderTests.plist (in target 'FluxoraRenderTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/empty-FluxoraRenderTests.plist
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/Objects-normal/arm64/FluxoraRenderTests_const_extract_protocols.json (in target 'FluxoraRenderTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/Objects-normal/arm64/FluxoraRenderTests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/Objects-normal/arm64/FluxoraRenderTests.SwiftFileList (in target 'FluxoraRenderTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/Objects-normal/arm64/FluxoraRenderTests.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/Objects-normal/arm64/FluxoraRenderTests.SwiftConstValuesFileList (in target 'FluxoraRenderTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/Objects-normal/arm64/FluxoraRenderTests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/Objects-normal/arm64/FluxoraRenderTests.LinkFileList (in target 'FluxoraRenderTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/Objects-normal/arm64/FluxoraRenderTests.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/Objects-normal/arm64/FluxoraRenderTests-OutputFileMap.json (in target 'FluxoraRenderTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/Objects-normal/arm64/FluxoraRenderTests-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/FluxoraRenderTests.DependencyStaticMetadataFileList (in target 'FluxoraRenderTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/FluxoraRenderTests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/FluxoraRenderTests.DependencyMetadataFileList (in target 'FluxoraRenderTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRenderTests.build/FluxoraRenderTests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender_const_extract_protocols.json (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.SwiftFileList (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.SwiftConstValuesFileList (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.LinkFileList (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender-OutputFileMap.json (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/FluxoraRender.modulemap (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/FluxoraRender.modulemap
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/FluxoraRender.DependencyStaticMetadataFileList (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/FluxoraRender.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/FluxoraRender.DependencyMetadataFileList (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/FluxoraRender.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources/resource_bundle_accessor.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources/resource_bundle_accessor.swift
+
+Copy /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/GeneratedModuleMaps/FluxoraRender.modulemap /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/FluxoraRender.modulemap (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/FluxoraRender.modulemap /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/GeneratedModuleMaps
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/empty-FluxoraKit_FluxoraRender.plist (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/empty-FluxoraKit_FluxoraRender.plist
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/FluxoraKit_FluxoraRender.DependencyStaticMetadataFileList (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/FluxoraKit_FluxoraRender.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/FluxoraKit_FluxoraRender.DependencyMetadataFileList (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/FluxoraKit_FluxoraRender.DependencyMetadataFileList
+
+MkDir /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRenderTests.xctest/Contents/Resources (in target 'FluxoraRenderTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /bin/mkdir -p /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRenderTests.xctest/Contents/Resources
+
+MkDir /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRenderTests.xctest/Contents/MacOS (in target 'FluxoraRenderTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /bin/mkdir -p /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRenderTests.xctest/Contents/MacOS
+
+MkDir /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRenderTests.xctest/Contents (in target 'FluxoraRenderTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /bin/mkdir -p /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRenderTests.xctest/Contents
+
+MkDir /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRenderTests.xctest (in target 'FluxoraRenderTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /bin/mkdir -p /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRenderTests.xctest
+
+MkDir /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle/Contents/Resources (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /bin/mkdir -p /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle/Contents/Resources
+
+MkDir /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle/Contents (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /bin/mkdir -p /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle/Contents
+
+MkDir /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /bin/mkdir -p /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/empty-FluxoraCoreTests.plist (in target 'FluxoraCoreTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/empty-FluxoraCoreTests.plist
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests_const_extract_protocols.json (in target 'FluxoraCoreTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests.SwiftFileList (in target 'FluxoraCoreTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests.SwiftConstValuesFileList (in target 'FluxoraCoreTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests.LinkFileList (in target 'FluxoraCoreTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests-OutputFileMap.json (in target 'FluxoraCoreTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/FluxoraCoreTests.DependencyStaticMetadataFileList (in target 'FluxoraCoreTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/FluxoraCoreTests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/FluxoraCoreTests.DependencyMetadataFileList (in target 'FluxoraCoreTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/FluxoraCoreTests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore_const_extract_protocols.json (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.SwiftFileList (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.SwiftConstValuesFileList (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.LinkFileList (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore-OutputFileMap.json (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/FluxoraCore.modulemap (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/FluxoraCore.modulemap
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/FluxoraCore.DependencyStaticMetadataFileList (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/FluxoraCore.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/FluxoraCore.DependencyMetadataFileList (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    write-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/FluxoraCore.DependencyMetadataFileList
+
+Copy /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/GeneratedModuleMaps/FluxoraCore.modulemap /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/FluxoraCore.modulemap (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/FluxoraCore.modulemap /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/GeneratedModuleMaps
+
+MkDir /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCoreTests.xctest/Contents/MacOS (in target 'FluxoraCoreTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /bin/mkdir -p /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCoreTests.xctest/Contents/MacOS
+
+MkDir /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCoreTests.xctest/Contents (in target 'FluxoraCoreTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /bin/mkdir -p /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCoreTests.xctest/Contents
+
+MkDir /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCoreTests.xctest (in target 'FluxoraCoreTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /bin/mkdir -p /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCoreTests.xctest
+
+ProcessInfoPlistFile /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle/Contents/Info.plist /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/empty-FluxoraKit_FluxoraRender.plist (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-infoPlistUtility /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/empty-FluxoraKit_FluxoraRender.plist -producttype com.apple.product-type.bundle -expandbuildsettings -platform macosx -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle/Contents/Info.plist
+
+CpResource /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle/Contents/Resources/Common.h /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Common.h (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Common.h /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle/Contents/Resources
+
+CompileMetalFile /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Utility.metal (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.tXdlHk/Metal.xctoolchain/usr/bin/metal -c -target air64-apple-macos14.0 -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -F/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -fmetal-math-mode\=fast -fmetal-math-fp32-functions\=fast -serialize-diagnostics /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Utility.dia -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Utility.air -MMD -MT dependencies -MF /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Utility.dat /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Utility.metal
+
+CompileMetalFile /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Transition.metal (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.tXdlHk/Metal.xctoolchain/usr/bin/metal -c -target air64-apple-macos14.0 -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -F/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -fmetal-math-mode\=fast -fmetal-math-fp32-functions\=fast -serialize-diagnostics /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Transition.dia -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Transition.air -MMD -MT dependencies -MF /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Transition.dat /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Transition.metal
+
+CompileMetalFile /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Stylize.metal (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.tXdlHk/Metal.xctoolchain/usr/bin/metal -c -target air64-apple-macos14.0 -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -F/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -fmetal-math-mode\=fast -fmetal-math-fp32-functions\=fast -serialize-diagnostics /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Stylize.dia -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Stylize.air -MMD -MT dependencies -MF /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Stylize.dat /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Stylize.metal
+
+CompileMetalFile /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Spatial.metal (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.tXdlHk/Metal.xctoolchain/usr/bin/metal -c -target air64-apple-macos14.0 -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -F/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -fmetal-math-mode\=fast -fmetal-math-fp32-functions\=fast -serialize-diagnostics /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Spatial.dia -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Spatial.air -MMD -MT dependencies -MF /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Spatial.dat /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Spatial.metal
+
+CompileMetalFile /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Glow.metal (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.tXdlHk/Metal.xctoolchain/usr/bin/metal -c -target air64-apple-macos14.0 -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -F/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -fmetal-math-mode\=fast -fmetal-math-fp32-functions\=fast -serialize-diagnostics /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Glow.dia -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Glow.air -MMD -MT dependencies -MF /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Glow.dat /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Glow.metal
+
+CompileMetalFile /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Glitch.metal (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.tXdlHk/Metal.xctoolchain/usr/bin/metal -c -target air64-apple-macos14.0 -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -F/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -fmetal-math-mode\=fast -fmetal-math-fp32-functions\=fast -serialize-diagnostics /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Glitch.dia -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Glitch.air -MMD -MT dependencies -MF /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Glitch.dat /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Glitch.metal
+
+CompileMetalFile /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Generate.metal (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.tXdlHk/Metal.xctoolchain/usr/bin/metal -c -target air64-apple-macos14.0 -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -F/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -fmetal-math-mode\=fast -fmetal-math-fp32-functions\=fast -serialize-diagnostics /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Generate.dia -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Generate.air -MMD -MT dependencies -MF /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Generate.dat /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Generate.metal
+
+CompileMetalFile /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Distort.metal (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.tXdlHk/Metal.xctoolchain/usr/bin/metal -c -target air64-apple-macos14.0 -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -F/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -fmetal-math-mode\=fast -fmetal-math-fp32-functions\=fast -serialize-diagnostics /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Distort.dia -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Distort.air -MMD -MT dependencies -MF /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Distort.dat /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Distort.metal
+
+CompileMetalFile /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Compositing.metal (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.tXdlHk/Metal.xctoolchain/usr/bin/metal -c -target air64-apple-macos14.0 -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -F/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -fmetal-math-mode\=fast -fmetal-math-fp32-functions\=fast -serialize-diagnostics /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Compositing.dia -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Compositing.air -MMD -MT dependencies -MF /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Compositing.dat /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Compositing.metal
+
+CompileMetalFile /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Color.metal (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.tXdlHk/Metal.xctoolchain/usr/bin/metal -c -target air64-apple-macos14.0 -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -F/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -fmetal-math-mode\=fast -fmetal-math-fp32-functions\=fast -serialize-diagnostics /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Color.dia -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Color.air -MMD -MT dependencies -MF /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Color.dat /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Color.metal
+
+CompileMetalFile /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Blur.metal (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.tXdlHk/Metal.xctoolchain/usr/bin/metal -c -target air64-apple-macos14.0 -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -F/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -fmetal-math-mode\=fast -fmetal-math-fp32-functions\=fast -serialize-diagnostics /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Blur.dia -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Blur.air -MMD -MT dependencies -MF /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Blur.dat /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Shaders/Blur.metal
+
+MetalLink /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle/Contents/Resources/default.metallib (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.tXdlHk/Metal.xctoolchain/usr/bin/metal -target air64-apple-macos14.0 -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle/Contents/Resources/default.metallib /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Blur.air /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Color.air /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Compositing.air /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Distort.air /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Generate.air /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Glitch.air /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Glow.air /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Spatial.air /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Stylize.air /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Transition.air /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraKit_FluxoraRender.build/Metal/Utility.air
+
+RegisterExecutionPolicyException /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-RegisterExecutionPolicyException /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle
+
+Touch /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle (in target 'FluxoraKit_FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /usr/bin/touch -c /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraKit_FluxoraRender.bundle
+
+SwiftDriver FluxoraCore normal arm64 com.apple.xcode.tools.swift.compiler (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name FluxoraCore -Onone @/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE -DXcode -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Fluxora/Fluxora/build/dd/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache -output-file-map /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Session.modulevalidation -package-name fluxorakit -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore_const_extract_protocols.json -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore-Swift.h -working-directory /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_SwiftConcurrencyShims-8KFW4S2I5U2DDMGFND939T03S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_Builtin_float-ARRXX3R69SGQFUS3FZ5LQSVDA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_Builtin_stdarg-9R1861EDX7HNXS333HH95U58X.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/ptrcheck-2QO1B94G4FQW1G8SMZJG3VOM6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_Builtin_stdbool-4GU09CPK9YB8U2BO0360VH26M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_AvailabilityInternal-3SUEY7WYOGEIA2S4X8TXRT3OG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/SwiftShims-4B1VSOB1PGNSNQ4Q43BSPQENP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/ptrauth-7SWB1KFTQ49J0ETVY02PZ0OJQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_Builtin_stddef-E8H5DI9IY81RS10FJWN2S8K9J.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_DarwinFoundation1-1SJ9V5JKQZHW7NL6JD910JVEA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_DarwinFoundation2-685YA3VM4MPLZEAPLCP9C8WXM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_Builtin_limits-7ZDONMOGRTN9S7T1U4ODJA4C6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/sys_types-6QAN150ZOYFJ0QFI9NVSWQ4XJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_Builtin_tgmath-66W5LRZLQG8VJEC7C3CMDP61F.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_Builtin_stdint-E3UMQXBHZBKX2QNWRNN6EENHV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/libDER-6FHVBGVPLEILM0UHVB6Q0BLQZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_Builtin_intrinsics-1LZ56MGI2SH1DW32ZHO1E418M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_DarwinFoundation3-8L5ON4YEXNGRXUXMC1IITYK2A.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_Builtin_inttypes-8XK4P9OL8XKRELGXWX59K8O4M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Darwin-VXX1OGOHMMODSB3DADOUMXML.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/simd-1VC0EDBZOJPMSH1TJROVQPDIN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/MachO-2CVGIVNIFOXBJKCIEWL0P3L72.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/launch-CU2UX3584I7XMDXGGPI3CS0RZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/libkern-DYDZBL6CRAMKWDCAFD9NVLZ2K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/ObjectiveC-DGFCCXWQ1RAWW6P7GYMV1XO7B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/os_object-9N5BDNYVXP4TUU4W65WD6TCB6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/os_workgroup-CK3CG64CL6N4MBUFCPCPJ0HXU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Dispatch-21FIS63U7PFJ4IHYZ9N2URI9F.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/CoreFoundation-4W2DU2DCJGNPY92EVA8L061G2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/XPC-BNTZXZRPIODD58WQ8ISO6MDRR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/CFNetwork-9SJYRWXDYV73A5968FVXAODDZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Security-1WMYUOMLCPNVR31XMINBHHUI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/IOKit-3RE83H1TKB57ZOM8N88OCREBX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/CoreGraphics-5IC0KJQMUPJJPEI90G7OHRCJ9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/DiskArbitration-24NWR4JUE3D6D4RXQD362JK82.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/CoreServices-DVLJC7QU4EPSAX4CMKJ8B1DSP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Foundation-CKL77DUIIGYVHT2P6P164Z3CO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/JavaScriptCore-D3V63HPO17KVET4YU44GPBJB7.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ FluxoraCore (in target 'FluxoraCore' from project 'FluxoraKit')
+
+EmitSwiftModule normal arm64 (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 Compiling\ Layer.swift,\ Project.swift,\ Archive.swift,\ Presets.swift,\ ProjectStore.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Model/Layer.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Model/Project.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Storage/Archive.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Storage/Presets.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Storage/ProjectStore.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Model/Layer.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Model/Project.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Storage/Archive.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Storage/Presets.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Storage/ProjectStore.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 Compiling\ History.swift,\ LayerOperations.swift,\ EffectSpec.swift,\ Content.swift,\ Geometry.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Editing/History.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Editing/LayerOperations.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Effects/EffectSpec.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Model/Content.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Model/Geometry.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Editing/History.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Editing/LayerOperations.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Effects/EffectSpec.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Model/Content.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Model/Geometry.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 Compiling\ CubicSegment.swift,\ Evaluator.swift,\ Expressions.swift,\ GraphEditing.swift,\ Property.swift,\ RetimeMap.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/CubicSegment.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/Evaluator.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/Expressions.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/GraphEditing.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/Property.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/RetimeMap.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/CubicSegment.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/Evaluator.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/Expressions.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+/Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/Expressions.swift:42:13: warning: expression implicitly coerced from 'Any?' to 'Any'
+            self?.scope?.lookup(layer, path, t) ?? NSNull()
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/Expressions.swift:42:49: note: provide a default value to avoid this warning
+            self?.scope?.lookup(layer, path, t) ?? NSNull()
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+                                                            ?? <#default value#>
+/Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/Expressions.swift:42:49: note: force-unwrap the value to avoid this warning
+            self?.scope?.lookup(layer, path, t) ?? NSNull()
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+                                                           !
+/Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/Expressions.swift:42:49: note: explicitly cast to 'Any' with 'as Any' to silence this warning
+            self?.scope?.lookup(layer, path, t) ?? NSNull()
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+                                                            as Any
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/GraphEditing.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/Property.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraCore/Animation/RetimeMap.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for FluxoraCore (in target 'FluxoraCore' from project 'FluxoraKit')
+
+SwiftDriver\ Compilation\ Requirements FluxoraCore normal arm64 com.apple.xcode.tools.swift.compiler (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name FluxoraCore -Onone @/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE -DXcode -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Fluxora/Fluxora/build/dd/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache -output-file-map /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Session.modulevalidation -package-name fluxorakit -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore_const_extract_protocols.json -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore-Swift.h -working-directory /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling CubicSegment.swift, Evaluator.swift, Expressions.swift, GraphEditing.swift, Property.swift, RetimeMap.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+
+SwiftMergeGeneratedHeaders /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/GeneratedModuleMaps/FluxoraCore-Swift.h /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore-Swift.h (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore-Swift.h -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/GeneratedModuleMaps/FluxoraCore-Swift.h
+
+Copy /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCore.swiftmodule/arm64-apple-macos.swiftmodule /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.swiftmodule (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.swiftmodule /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCore.swiftmodule/arm64-apple-macos.swiftmodule
+
+Copy /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCore.swiftmodule/arm64-apple-macos.swiftdoc /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.swiftdoc (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.swiftdoc /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCore.swiftmodule/arm64-apple-macos.swiftdoc
+
+Copy /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCore.swiftmodule/arm64-apple-macos.abi.json /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.abi.json (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.abi.json /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCore.swiftmodule/arm64-apple-macos.abi.json
+
+Copy /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCore.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.swiftsourceinfo (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.swiftsourceinfo /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCore.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo
+
+SwiftDriver FluxoraRender normal arm64 com.apple.xcode.tools.swift.compiler (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name FluxoraRender -Onone @/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE -DXcode -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/PackageFrameworks -F /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Fluxora/Fluxora/build/dd/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache -output-file-map /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Session.modulevalidation -package-name fluxorakit -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender_const_extract_protocols.json -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender-Swift.h -working-directory /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/IOSurface-24JBJGWP37ELIJPRB19DB3OV6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/UniformTypeIdentifiers-894UN9OUVFM8DLZ4LXS20ND9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/CoreText-3D89V4DFE5O72KBN92C9KFUZG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Metal-5D1MR290FYYFDPX3AM4K4NG9W.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ FluxoraRender (in target 'FluxoraRender' from project 'FluxoraKit')
+EmitSwiftModule normal arm64 (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 Compiling\ GPU.swift,\ Particles.swift,\ ShapeDrawing.swift,\ TextLayout.swift,\ VectorCanvas.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Engine/GPU.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Spatial/Particles.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Vector/ShapeDrawing.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Vector/TextLayout.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Vector/VectorCanvas.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Engine/GPU.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Spatial/Particles.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+/Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Spatial/Particles.swift:102:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+                p += SIMD3(cos(u) * ring * e[0], (c.emitter == .disc ? sin(u) : q) * e[1], sin(u) * ring * e[2] * (c.emitter == .disc ? 0 : 1)) * far / 2
+                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Vector/ShapeDrawing.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Vector/TextLayout.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Vector/VectorCanvas.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+Failed frontend command:
+/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources/resource_bundle_accessor.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Blur.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Color.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Distort.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Generate.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Glitch.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Glow.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Shake.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Stylize.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Transition.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Utility.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/EffectRuntime.swift -primary-file /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Engine/GPU.swift -primary-file /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Spatial/Particles.swift -primary-file /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Vector/ShapeDrawing.swift -primary-file /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Vector/TextLayout.swift -primary-file /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Vector/VectorCanvas.swift -supplementary-output-file-map /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/supplementaryOutputs-6 -target arm64-apple-macos14.0 -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender-dependencies-1.json -debug-module-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.swiftmodule -Xllvm -aarch64-use-tbi -enable-objc-interop -stack-check -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -I /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/PackageFrameworks -F /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -no-color-diagnostics -Xcc -fno-color-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=4 -module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -profile-generate -profile-coverage-mapping -swift-version 5 -Onone -D SWIFT_PACKAGE -D DEBUG -D SWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE -D Xcode -serialize-debugging-options -const-gather-protocols-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender_const_extract_protocols.json -enable-experimental-feature DebugDescriptionMacro -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode -enable-anonymous-context-mangled-names -file-compilation-dir /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -Xcc -ivfsstatcache -Xcc /Users/runner/work/Fluxora/Fluxora/build/dd/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/swift-overrides.hmap -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name FluxoraRender -package-name fluxorakit -frontend-parseable-output -disable-clang-spi -clang-target arm64-apple-macos26.5 -target-sdk-version 26.5 -target-sdk-name macosx26.5 -in-process-plugin-server-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/GPU.o -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/Particles.o -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/ShapeDrawing.o -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/TextLayout.o -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/VectorCanvas.o -index-unit-output-path /FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/GPU.o -index-unit-output-path /FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/Particles.o -index-unit-output-path /FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/ShapeDrawing.o -index-unit-output-path /FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/TextLayout.o -index-unit-output-path /FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/VectorCanvas.o
+SwiftDriverJobDiscovery normal arm64 Compiling Layer.swift, Project.swift, Archive.swift, Presets.swift, ProjectStore.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+
+SwiftCompile normal arm64 Compiling\ Catalog+Glow.swift,\ Catalog+Shake.swift,\ Catalog+Stylize.swift,\ Catalog+Transition.swift,\ Catalog+Utility.swift,\ EffectRuntime.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Glow.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Shake.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Stylize.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Transition.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Utility.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/EffectRuntime.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Glow.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Shake.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Stylize.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Transition.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Utility.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/EffectRuntime.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftDriverJobDiscovery normal arm64 Compiling History.swift, LayerOperations.swift, EffectSpec.swift, Content.swift, Geometry.swift (in target 'FluxoraCore' from project 'FluxoraKit')
+
+SwiftCompile normal arm64 Compiling\ resource_bundle_accessor.swift,\ Catalog+Blur.swift,\ Catalog+Color.swift,\ Catalog+Distort.swift,\ Catalog+Generate.swift,\ Catalog+Glitch.swift /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources/resource_bundle_accessor.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Blur.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Color.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Distort.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Generate.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Glitch.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources/resource_bundle_accessor.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Blur.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Color.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Distort.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Generate.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Effects/Catalog+Glitch.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for FluxoraRender (in target 'FluxoraRender' from project 'FluxoraKit')
+
+SwiftDriver\ Compilation\ Requirements FluxoraRender normal arm64 com.apple.xcode.tools.swift.compiler (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name FluxoraRender -Onone @/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE -DXcode -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/PackageFrameworks -F /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Fluxora/Fluxora/build/dd/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache -output-file-map /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Session.modulevalidation -package-name fluxorakit -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender_const_extract_protocols.json -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender-Swift.h -working-directory /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling Catalog+Glow.swift, Catalog+Shake.swift, Catalog+Stylize.swift, Catalog+Transition.swift, Catalog+Utility.swift, EffectRuntime.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+
+SwiftDriver\ Compilation FluxoraCore normal arm64 com.apple.xcode.tools.swift.compiler (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name FluxoraCore -Onone @/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE -DXcode -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Fluxora/Fluxora/build/dd/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache -output-file-map /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Session.modulevalidation -package-name fluxorakit -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore_const_extract_protocols.json -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore-Swift.h -working-directory /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftMergeGeneratedHeaders /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/GeneratedModuleMaps/FluxoraRender-Swift.h /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender-Swift.h (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender-Swift.h -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/GeneratedModuleMaps/FluxoraRender-Swift.h
+
+Copy /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRender.swiftmodule/arm64-apple-macos.swiftmodule /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.swiftmodule (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.swiftmodule /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRender.swiftmodule/arm64-apple-macos.swiftmodule
+
+Copy /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRender.swiftmodule/arm64-apple-macos.swiftdoc /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.swiftdoc (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.swiftdoc /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRender.swiftmodule/arm64-apple-macos.swiftdoc
+
+Copy /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRender.swiftmodule/arm64-apple-macos.abi.json /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.abi.json (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.abi.json /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRender.swiftmodule/arm64-apple-macos.abi.json
+
+Copy /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRender.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.swiftsourceinfo (in target 'FluxoraRender' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraRender.build/Objects-normal/arm64/FluxoraRender.swiftsourceinfo /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraRender.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo
+
+Ld /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCore.o normal (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-macos14.0 -r -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -O0 -F/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -F/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -filelist /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.LinkFileList -nostdlib -Xlinker -object_path_lto -Xlinker /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore_lto.o -Xlinker -no_deduplicate -Xlinker -debug_variant -Xlinker -dependency_info -Xlinker /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.swiftmodule @/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore-linker-args.resp -o /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCore.o
+
+ExtractAppIntentsMetadata (in target 'FluxoraCore' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.tXdlHk/Metal.xctoolchain --module-name FluxoraCore --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk --xcode-version 17F113 --platform-family macOS --deployment-target 14.0 --bundle-identifier fluxorakit.FluxoraCore --output /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCore.appintents --target-triple arm64-apple-macos14.0 --binary-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/FluxoraCore.o --dependency-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore_dependency_info.dat --stringsdata-file /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.SwiftFileList --metadata-file-list /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/FluxoraCore.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/FluxoraCore.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCore.build/Objects-normal/arm64/FluxoraCore.SwiftConstValuesFileList --force --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-31 22:00:02.045 appintentsmetadataprocessor[2048:9775] Starting appintentsmetadataprocessor export
+2026-12-31 22:00:02.083 appintentsmetadataprocessor[2048:9775] Extracted no relevant App Intents symbols, skipping writing output
+
+SwiftDriver FluxoraCoreTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'FluxoraCoreTests' from project 'FluxoraKit')
+    cd /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name FluxoraCoreTests -Onone @/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk -target arm64-apple-macos14.0 -g -module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -profile-coverage-mapping -profile-generate -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/PackageFrameworks -F /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/Fluxora/Fluxora/build/dd/SDKStatCaches.noindex/macosx26.5-25F70-688ef53f1462e2c8f657fdc38a81448fee0e6409aa6676c5e6c013d148225433.sdkstatcache -output-file-map /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Session.modulevalidation -package-name fluxorakit -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/Objects-normal/arm64/FluxoraCoreTests_const_extract_protocols.json -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Products/Debug/include -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/Fluxora/Fluxora/build/dd/Build/Intermediates.noindex/FluxoraKit.build/Debug/FluxoraCoreTests.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -working-directory /Users/runner/work/Fluxora/Fluxora/FluxoraKit/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/CUPS-DXHTLHTVOOSSL8PU2W3KYXQQV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/CoreData-1O0HIT9553G8DCEN4O8RTG76E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/CoreTransferable-B9EBWFG046RSLRD7QLS63YRU7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/OpenGL-C0W75W0H0O655PDBV5B4WMZ4O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/DataDetection-5GD9PEYE8KTFQF9C6S4MYJ6DH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/ImageIO-5APO1UX18KLKNXMW4WU1MRZ00.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Accessibility-4ZH9ZJMX5Q08X7YDQ0C4I3H8H.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/ColorSync-33QT4LTWC7ON91V2ON169EI7S.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Spatial-7E2W6BK5M6QI4AFA9O4J874QM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/DeveloperToolsSupport-UM5NATAG96S1GVOT1F5KAJP8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/Symbols-18UM32HDQRDLOVV2DWYCHQWTR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/_Builtin_stdatomic-9D6U01CPSJIAW2PM73IXZKH46.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/ApplicationServices-C7232D6IXDF9VJE1AIE123ZZS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/os-1EUFGQB4YETK3EB3D6C57UT0R.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/Fluxora/Fluxora/build/dd/ModuleCache.noindex/CoreVideo-ADVTHDZROE7ESE98WIGJM3TFW.pcm
+
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Fluxora/Fluxora/build/dd/Logs/Test/Test-FluxoraKit-Package-2026.12.31_21-59-35-+0000.xcresult
+
+Testing failed:
+	The compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+	Testing cancelled because the build failed.
+
+** TEST FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64 /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Spatial/Particles.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+	SwiftCompile normal arm64 Compiling\ GPU.swift,\ Particles.swift,\ ShapeDrawing.swift,\ TextLayout.swift,\ VectorCanvas.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Engine/GPU.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Spatial/Particles.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Vector/ShapeDrawing.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Vector/TextLayout.swift /Users/runner/work/Fluxora/Fluxora/FluxoraKit/Sources/FluxoraRender/Vector/VectorCanvas.swift (in target 'FluxoraRender' from project 'FluxoraKit')
+	Testing workspace FluxoraKit with scheme FluxoraKit-Package
+(3 failures)
