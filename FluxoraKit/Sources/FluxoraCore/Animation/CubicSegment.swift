@@ -15,7 +15,13 @@ public struct CubicSegment: Equatable, Sendable {
 
     public init(t0: Double, v0: Double, t1: Double, v1: Double, x1: Double, y1: Double, x2: Double, y2: Double) {
         self.t0 = t0; self.v0 = v0; self.t1 = t1; self.v1 = v1
-        self.x1 = min(max(x1, 0), 1); self.x2 = min(max(x2, 0), 1)
+        self.x1 = max(x1, 0); self.x2 = min(x2, 1)
+        // Splitting a steep curve can leave a handle that reaches past the neighbouring keyframe. That is
+        // kept as long as time still only moves forward, which is when b² <= a·c for the slope of time.
+        if self.x1 > 1 || self.x2 < 0 {
+            let b = self.x2 - self.x1
+            if b < 0, b * b > self.x1 * (1 - self.x2) { self.x1 = min(self.x1, 1); self.x2 = max(self.x2, 0) }
+        }
         self.y1 = y1; self.y2 = y2
     }
 

@@ -5,12 +5,12 @@ public struct Ease: Codable, Hashable, Sendable {
     public static let minimumInfluence = 0.001
     /// Units per second.
     public var speed: Double
-    /// Fraction of the neighbouring span, 0.001...1.
+    /// Fraction of the neighbouring span. Editing keeps it in 0.001...1; splitting a curve may store more.
     public var influence: Double
 
     public init(speed: Double = 0, influence: Double = 1.0 / 3) {
         self.speed = speed
-        self.influence = min(max(influence, Self.minimumInfluence), 1)
+        self.influence = min(max(influence, Self.minimumInfluence), 3)
     }
 
     public static let easy = Ease(speed: 0, influence: 1.0 / 3)
