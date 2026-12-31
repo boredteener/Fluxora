@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: core, only: 'FluxoraCoreTests FluxoraRenderTests/AudioTests' }
+          - { name: core, only: 'FluxoraCoreTests FluxoraRenderTests/AudioTests FluxoraRenderTests/ExportTests' }
           - { name: engine, only: 'FluxoraRenderTests/GPUTests FluxoraRenderTests/CompositingTests FluxoraRenderTests/FlowTests' }
           - { name: effects-a, only: 'FluxoraRenderTests/EffectTests/testBlurAndDetail FluxoraRenderTests/EffectTests/testGlow FluxoraRenderTests/EffectTests/testDistort FluxoraRenderTests/EffectTests/testColor FluxoraRenderTests/EffectTests/testMatteAndUtility' }
           - { name: effects-b, only: 'FluxoraRenderTests/EffectTests/testShakeAndTime FluxoraRenderTests/EffectTests/testTransition FluxoraRenderTests/EffectTests/testGlitch FluxoraRenderTests/EffectTests/testStylize FluxoraRenderTests/EffectTests/testGenerate' }

@@ -104,14 +104,15 @@ final class Bench {
     let green: Asset
 
     init() throws {
-        folder = FileManager.default.temporaryDirectory.appendingPathComponent("bench-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let place = FileManager.default.temporaryDirectory.appendingPathComponent("bench-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: place, withIntermediateDirectories: true)
+        folder = place
         guard let g = GPU.shared else { throw RenderError.noDevice }
         gpu = g
         func picture(_ name: String, _ w: Int, _ h: Int, _ draw: (CGContext) -> Void) throws -> Asset {
             let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
             draw(ctx)
-            let d = CGImageDestinationCreateWithURL(folder.appendingPathComponent(name) as CFURL, UTType.png.identifier as CFString, 1, nil)!
+            let d = CGImageDestinationCreateWithURL(place.appendingPathComponent(name) as CFURL, UTType.png.identifier as CFString, 1, nil)!
             CGImageDestinationAddImage(d, ctx.makeImage()!, nil); CGImageDestinationFinalize(d)
             var a = Asset(name: name, kind: .image, fileName: name)
             a.width = w; a.height = h
@@ -129,7 +130,7 @@ final class Bench {
         }
         var cube = "TITLE \"test\"\nLUT_3D_SIZE 9\n"
         for b in 0..<9 { for g in 0..<9 { for r in 0..<9 { cube += "\(1 - Double(r) / 8) \(Double(g) / 8 * 0.8) \(Double(b) / 8)\n" } } }
-        try cube.write(to: folder.appendingPathComponent("look.cube"), atomically: true, encoding: .utf8)
+        try cube.write(to: place.appendingPathComponent("look.cube"), atomically: true, encoding: .utf8)
         lut = Asset(name: "look", kind: .lut, fileName: "look.cube")
     }
 

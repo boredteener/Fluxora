@@ -100,6 +100,7 @@ final class VideoSource {
     let info: VideoInfo
     private let asset: AVURLAsset
     private let track: AVAssetTrack
+    private let upright: CGAffineTransform
     private var reader: AVAssetReader?
     private var output: AVAssetReaderOutput?
     private var next = 0
@@ -116,6 +117,7 @@ final class VideoSource {
         self.asset = asset
         guard let t = try waitFor({ try await asset.loadTracks(withMediaType: .video) }).first else { throw MediaError.noVideo(url.lastPathComponent) }
         track = t
+        upright = try waitFor { try await t.load(.preferredTransform) }
         // About 100 MB at most, whatever the resolution.
         capacity = min(24, max(8, 100_000_000 / max(info.width * info.height * 3 / 2, 1)))
     }
@@ -178,6 +180,7 @@ final class VideoSource {
             v.sourceTrackIDForFrameTiming = track.trackID
             v.colorPrimaries = AVVideoColorPrimaries_ITU_R_709_2; v.colorTransferFunction = AVVideoTransferFunction_ITU_R_709_2; v.colorYCbCrMatrix = AVVideoYCbCrMatrix_ITU_R_709_2
             step.timeRange = CMTimeRange(start: .zero, duration: CMTime(seconds: info.duration + 1, preferredTimescale: 60000))
+            layer.setTransform(upright, at: .zero)
             step.layerInstructions = [layer]
             v.instructions = [step]
             c.videoComposition = v
