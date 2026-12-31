@@ -1,0 +1,63 @@
+name: probe
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/probe.yml', 'Tools/probe/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [macos, simulator]
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Host details
+        run: |
+          mkdir -p out
+          {
+            sw_vers
+            uname -m
+            sysctl -n hw.ncpu hw.memsize
+            ls -d /Applications/Xcode*.app
+            xcodebuild -version
+            xcodebuild -showsdks
+          } > out/host.txt 2>&1
+
+      - name: Native Metal probe
+        if: matrix.target == 'macos'
+        run: |
+          swiftc -O Tools/probe/main.swift -o probe > out/build.txt 2>&1 || true
+          ./probe > out/probe.txt 2>&1 || echo "exit $?" >> out/probe.txt
+
+      - name: Simulator Metal probe
+        if: matrix.target == 'simulator'
+        run: |
+          xcrun simctl list devices available > out/devices.txt 2>&1
+          SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
+          swiftc -O -sdk "$SDK" -target arm64-apple-ios17.0-simulator Tools/probe/main.swift -o probe > out/build.txt 2>&1 || true
+          UDID=$(xcrun simctl list devices available | grep -m1 'iPhone' | grep -oE '[0-9A-F-]{36}')
+          START=$(date +%s)
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1
+          echo "boot seconds: $(( $(date +%s) - START ))" > out/probe.txt
+          xcrun simctl spawn "$UDID" "$PWD/probe" >> out/probe.txt 2>&1 || echo "exit $?" >> out/probe.txt
+
+      - name: Publish results
+        if: always()
+        run: |
+          cd out
+          git init -q -b results
+          git config user.name ci
+          git config user.email ci@users.noreply.github.com
+          git add -A
+          git commit -qm "probe ${{ matrix.target }} ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results:ci-results/probe-${{ matrix.target }}
