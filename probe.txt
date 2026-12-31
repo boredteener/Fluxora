@@ -1,0 +1,20 @@
+metal device: Apple Paravirtual device
+family apple2: true
+family apple3: true
+family apple4: true
+family apple5: true
+family apple6: false
+family apple7: false
+family apple8: false
+family mac2: true
+family metal3: false
+readWriteTextureTier: 2
+argumentBuffersTier: 1
+maxThreadgroupMemory: 32768
+32-bit float filtering: true
+compute 1080p rgba16Float: ok, 1.16 ms/pass, error: nil
+encoder h264: available
+encoder hevc: available
+encoder hevcAlpha: available
+encoder prores422: available
+encoder prores4444: available
