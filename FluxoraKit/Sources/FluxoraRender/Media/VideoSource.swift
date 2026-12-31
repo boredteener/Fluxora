@@ -80,10 +80,11 @@ public struct VideoInfo: Codable, Sendable {
     }
 }
 
+private final class ResultBox<T>: @unchecked Sendable { var result: Result<T, Error>? }
+
 /// Runs async work from a background thread that has to wait for it.
 func waitFor<T: Sendable>(_ work: @escaping @Sendable () async throws -> T) throws -> T {
-    final class Box: @unchecked Sendable { var result: Result<T, Error>? }
-    let box = Box(), done = DispatchSemaphore(value: 0)
+    let box = ResultBox<T>(), done = DispatchSemaphore(value: 0)
     Task.detached(priority: .userInitiated) {
         do { box.result = .success(try await work()) } catch { box.result = .failure(error) }
         done.signal()
