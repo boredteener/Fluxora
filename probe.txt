@@ -1,0 +1,21 @@
+boot seconds: 109
+metal device: Apple iOS simulator GPU
+family apple2: true
+family apple3: false
+family apple4: false
+family apple5: false
+family apple6: false
+family apple7: false
+family apple8: false
+family mac2: false
+family metal3: false
+readWriteTextureTier: 0
+argumentBuffersTier: 0
+maxThreadgroupMemory: 16384
+32-bit float filtering: false
+compute 1080p rgba16Float: ok, 2.26 ms/pass, error: nil
+encoder h264: available
+encoder hevc: available
+encoder hevcAlpha: available
+encoder prores422: status -12908
+encoder prores4444: status -12908
