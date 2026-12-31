@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths: ['FluxoraKit/**', 'App/**', 'Fluxora.xcodeproj/**', 'Tools/ci/**', '.github/workflows/ci.yml']
+  workflow_dispatch:
+
+# A newer push makes the older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  kit:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [FluxoraCoreTests]
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test ${{ matrix.suite }}
+        run: Tools/ci/test-kit.sh ${{ matrix.suite }}
+      - name: Publish results
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: Tools/ci/publish.sh kit-${{ matrix.suite }}
