@@ -56,6 +56,38 @@ extension EffectHost {
 private let bands = ["Red", "Orange", "Yellow", "Green", "Aqua", "Blue", "Purple", "Magenta"]
 private func amount(_ v: Double = 100) -> ParamSpec { .pct("amount", "Amount", v) }
 
+// Repeated controls are built step by step, because the compiler gives up on them inside one large literal.
+private let bandParams: [ParamSpec] = {
+    var out: [ParamSpec] = []
+    for (i, n) in bands.enumerated() {
+        out.append(.s("h\(i)", n + " Hue", i == 5 ? -30 : 0, -100...100))
+        out.append(.s("s\(i)", n + " Saturation", i == 1 ? 25 : 0, -100...100))
+        out.append(.s("l\(i)", n + " Lightness", 0, -100...100))
+    }
+    return out
+}()
+private let balanceParams: [ParamSpec] = {
+    var out: [ParamSpec] = []
+    for (k, n) in [("s", "Shadow"), ("m", "Midtone"), ("h", "Highlight")] {
+        out.append(.s(k + "r", n + " Red", k == "h" ? 15 : 0, -100...100))
+        out.append(.s(k + "g", n + " Green", 0, -100...100))
+        out.append(.s(k + "b", n + " Blue", k == "s" ? 20 : 0, -100...100))
+    }
+    out.append(.toggle("keep", "Keep Brightness", true))
+    return out
+}()
+private let mixerParams: [ParamSpec] = {
+    var out: [ParamSpec] = []
+    for (k, n) in [("r", "Red"), ("g", "Green"), ("b", "Blue")] {
+        out.append(.pct(k + "r", n + " from Red", k == "b" ? 100 : 0, -200...200))
+        out.append(.pct(k + "g", n + " from Green", k == "g" ? 100 : 0, -200...200))
+        out.append(.pct(k + "b", n + " from Blue", k == "r" ? 100 : 0, -200...200))
+        out.append(.pct(k + "c", n + " Constant", 0, -100...100))
+    }
+    out.append(.toggle("mono", "Monochrome", false))
+    return out
+}()
+
 extension EffectCatalog {
     static let color: [EffectProgram] = [
         fx("exposure", "Exposure", .color, "Brightens in photographic stops.", ["brightness", "gain"], [
@@ -76,17 +108,17 @@ extension EffectCatalog {
         fx("hue", "Hue/Saturation", .color, "Rotates every hue and changes saturation and lightness.", ["hsl"], [
             .angle("hue", "Hue", 40), .pct("saturation", "Saturation", 0, -100...100), .pct("lightness", "Lightness", 0, -100...100)], .kernel("fxHueSaturation")),
         fx("bands", "HSL Mixer", .color, "Hue, saturation and lightness for eight color ranges.", ["hue vs hue", "color mixer"],
-           bands.enumerated().flatMap { i, n in [ParamSpec.s("h\(i)", "\(n) Hue", i == 5 ? -30 : 0, -100...100), .s("s\(i)", "\(n) Saturation", i == 1 ? 25 : 0, -100...100), .s("l\(i)", "\(n) Lightness", 0, -100...100)] }, .kernel("fxHSLBands")),
+           bandParams, .kernel("fxHSLBands")),
         fx("secondary", "Color Range Correction", .color, "Picks one color and grades only that.", ["secondary", "colorista", "qualifier", "skin"], [
             .color("key", "Target Color", 0.85, 0.55, 0.4), .pct("range", "Range", 8), .pct("soft", "Softness", 10), .angle("hue", "Hue", 0), .pct("saturation", "Saturation", 30, -100...200), .pct("lightness", "Brightness", 0, -100...100), .toggle("mask", "Show Selection", false)], .kernel("fxSecondary")),
         fx("balance", "Color Balance", .color, "Pushes shadows, midtones and highlights towards any color.", [],
-           [("s", "Shadow"), ("m", "Midtone"), ("h", "Highlight")].flatMap { k, n in [ParamSpec.s("\(k)r", "\(n) Red", k == "h" ? 15 : 0, -100...100), .s("\(k)g", "\(n) Green", 0, -100...100), .s("\(k)b", "\(n) Blue", k == "s" ? 20 : 0, -100...100)] } + [.toggle("keep", "Keep Brightness", true)], .kernel("fxColorBalance")),
+           balanceParams, .kernel("fxColorBalance")),
         fx("wheels", "Color Wheels", .color, "Lift, gamma, gain and offset wheels with contrast and saturation.", ["primary", "lift gamma gain", "colorista"], [
             .wheel("lift", "Lift"), .wheel("gamma", "Gamma"), .wheel("gain", "Gain"), .wheel("offset", "Offset"), .pct("contrast", "Contrast", 0, -100...200), .pct("pivot", "Contrast Pivot", 43), .pct("saturation", "Saturation", 110, 0...300)], .kernel("fxColorWheels")),
         fx("white", "White Balance", .color, "Corrects or changes the color of the light.", ["temperature", "tint", "warm", "cool"], [
             .s("temperature", "Temperature", 30, -100...100), .s("tint", "Tint", 0, -100...100), .toggle("keep", "Keep Brightness", true)], .kernel("fxWhiteBalance")),
         fx("mixer", "Channel Mixer", .color, "Builds each channel from the other channels.", ["swap"],
-           [("r", "Red"), ("g", "Green"), ("b", "Blue")].flatMap { k, n in [ParamSpec.pct("\(k)r", "\(n) from Red", k == "b" ? 100 : 0, -200...200), .pct("\(k)g", "\(n) from Green", k == "g" ? 100 : 0, -200...200), .pct("\(k)b", "\(n) from Blue", k == "r" ? 100 : 0, -200...200), .pct("\(k)c", "\(n) Constant", 0, -100...100)] } + [.toggle("mono", "Monochrome", false)], .kernel("fxChannelMixer")),
+           mixerParams, .kernel("fxChannelMixer")),
         fx("bw", "Black & White", .color, "Monochrome with control over how bright each color becomes.", ["monochrome", "grayscale"], [
             .pct("reds", "Reds", 40, -200...300), .pct("yellows", "Yellows", 60, -200...300), .pct("greens", "Greens", 40, -200...300), .pct("cyans", "Cyans", 60, -200...300), .pct("blues", "Blues", 20, -200...300), .pct("magentas", "Magentas", 80, -200...300), .toggle("tinted", "Tint", false), .color("tint", "Tint Color", 0.62, 0.52, 0.4)], .kernel("fxBlackWhite")),
         fx("tint", "Tint", .color, "Maps black and white to two colors.", ["duotone"], [.color("black", "Map Black To", 0.08, 0.05, 0.25), .color("white", "Map White To", 1, 0.85, 0.6), amount()], .kernel("fxTint")),

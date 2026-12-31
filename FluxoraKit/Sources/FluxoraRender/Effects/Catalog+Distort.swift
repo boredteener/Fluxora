@@ -41,6 +41,16 @@ extension FXContext {
     }
 }
 
+/// How far a pinned corner lies outside the layer.
+private func cornerReach(_ v: FXValues) -> Double {
+    var far: Float = 0
+    for id in ["tl", "tr", "br", "bl"] {
+        let p = v.point(id)
+        far = max(far, max(-p.x, -p.y), max(p.x - 1, p.y - 1))
+    }
+    return Double(far) * 1920
+}
+
 extension EffectCatalog {
     static let distort: [EffectProgram] = [
         fx("bulge", "Bulge", .distort, "Swells or pinches a round area.", ["pinch", "punch", "fat"], [
@@ -71,10 +81,7 @@ extension EffectCatalog {
                let q = ["tl", "tr", "br", "bl"].map { id in Vec2(c.values.point(id)) * c.layerSize }
                let norm = simd_double3x3(diagonal: [1 / c.layerSize.x, 1 / c.layerSize.y, 1])
                return try c.homography(squareToQuad(q) * norm, edges: 0)
-           }, margin: { v in
-               let far = ["tl", "tr", "br", "bl"].map { v.point($0) }.map { max(-$0.x, -$0.y, $0.x - 1, $0.y - 1, 0) }.max() ?? 0
-               return Double(far) * 1920
-           }, fills: true),
+           }, margin: cornerReach, fills: true),
         fx("tilt3d", "3D Tilt", .distort, "Turns the layer in space without making it a 3D layer.", ["perspective", "rotate 3d", "basic 3d"], [
             .angle("x", "Tilt Up/Down", 0), .angle("y", "Turn Left/Right", 35), .angle("z", "Spin"), .pct("perspective", "Perspective", 60, 0...200), .pct("scale", "Scale", 100, 1...400), .point("pivot", "Pivot"),
             .pct("light", "Shading", 30), .choice("edges", "Edges", ["Transparent", "Mirror", "Repeat Pixels", "Wrap"])],
