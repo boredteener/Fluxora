@@ -71,6 +71,15 @@ fragment float4 quadFragment(QuadVertex in [[stage_in]], constant QuadUniforms &
 
 // MARK: Copy and scale
 
+struct CopyVertex { float4 position [[position]]; float2 uv; };
+
+/// One triangle that covers the whole target.
+vertex CopyVertex copyVertex(uint vid [[vertex_id]]) {
+    float2 c = float2((vid << 1) & 2, vid & 2);
+    return { float4(c * float2(2, -2) + float2(-1, 1), 0, 1), c };
+}
+fragment float4 copyFragment(CopyVertex in [[stage_in]], constant float &weight [[buffer(0)]], texture2d<float> image [[texture(0)]]) { return image.sample(sClamp, in.uv) * weight; }
+
 kernel void copyInto(texture2d<float, access::sample> src [[texture(0)]], texture2d<float, access::write> dst [[texture(1)]],
                      constant float4 &map [[buffer(0)]], uint2 gid [[thread_position_in_grid]]) {
     // map: source uv = pixel * map.zw + map.xy. Outside the source is transparent.
@@ -92,17 +101,25 @@ kernel void halveImage(texture2d<float, access::sample> src [[texture(0)]], text
     dst.write(c, gid);
 }
 
-struct YUVUniforms { float4x4 toRGB; };
+/// u and v turn an upright position into the stored one: x factor, y factor, offset.
+struct YUVUniforms { float4x4 toRGB; float4 u; float4 v; };
+
+static float2 storedUV(float2 uv, constant YUVUniforms &y) { return float2(dot(uv, y.u.xy) + y.u.z, dot(uv, y.v.xy) + y.v.z); }
 
 kernel void yuvToRGB(texture2d<float, access::sample> luma [[texture(0)]], texture2d<float, access::sample> chroma [[texture(1)]],
                      texture2d<float, access::write> dst [[texture(2)]], constant YUVUniforms &y [[buffer(0)]], uint2 gid [[thread_position_in_grid]]) {
-    float2 uv = (float2(gid) + 0.5) / float2(dst.get_width(), dst.get_height());
+    float2 uv = storedUV((float2(gid) + 0.5) / float2(dst.get_width(), dst.get_height()), y);
     // Chroma sits on the left edge of each pair of luma samples in ordinary 4:2:0 video.
     float2 cuv = uv + float2(0.25 / float(chroma.get_width()), 0);
     float3 yuv = float3(luma.sample(sClamp, uv).r, chroma.sample(sClamp, cuv).rg);
     dst.write(float4((y.toRGB * float4(yuv, 1)).rgb, 1), gid);
 }
 
+/// Same for footage that is stored as color, where transparency is already multiplied in.
+kernel void copyTurned(texture2d<float, access::sample> src [[texture(0)]], texture2d<float, access::write> dst [[texture(1)]],
+                       constant YUVUniforms &y [[buffer(0)]], uint2 gid [[thread_position_in_grid]]) {
+    dst.write(src.sample(sClamp, storedUV((float2(gid) + 0.5) / float2(dst.get_width(), dst.get_height()), y)), gid);
+}
 // MARK: Blending
 
 static float3 clipColor(float3 c) {

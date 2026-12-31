@@ -78,12 +78,14 @@ enum ParticleSystem {
         if births.count > limit { births.removeFirst(births.count - limit) }
 
         let origin = reader(c.emitterPosition), extent = reader(c.emitterSize), speed = reader(c.speed), direction = reader(c.direction), spread = reader(c.spread)
-        let speedRandom = v.s(c.speedRandom) / 100, g = v(c.gravity), w = v(c.wind), drag = max(v.s(c.drag), 0) / 100 * 3, sizeRandom = v.s(c.sizeRandom) / 100
+        let speedRandom = v.s(c.speedRandom) / 100, gv = v(c.gravity), wv = v(c.wind), drag = max(v.s(c.drag), 0) / 100 * 3, sizeRandom = v.s(c.sizeRandom) / 100
+        let gravity = SIMD3<Double>(gv[0], gv[1], gv[2]), wind = SIMD3<Double>(wv[0], wv[1], wv[2])
         let turbulence = v.s(c.turbulence), tScale = max(v.s(c.turbulenceScale), 1), tSpeed = v.s(c.turbulenceSpeed) / 100, size = v.s(c.size), sizes = v(c.sizeOverLife), opacity = v.s(c.opacity) / 100, fades = v(c.opacityOverLife)
         let twinkle = v.s(c.twinkle) / 100, spin = v.s(c.spin) * .pi / 180, a = v(c.startColor), b = v(c.endColor), seed = Double(c.seed) * 13.7
         let m = placement.toFrame, unit = (simd_length(SIMD2(m.columns.0.x, m.columns.0.y)) + simd_length(SIMD2(m.columns.1.x, m.columns.1.y))) / 2
         func over(_ s: [Double], _ x: Double) -> Double { (x < 0.5 ? s[0] + (s[1] - s[0]) * ease(x * 2) : s[1] + (s[2] - s[1]) * ease(x * 2 - 1)) / 100 }
         func ease(_ x: Double) -> Double { x * x * (3 - 2 * x) }
+        func first4(_ c: [Double]) -> SIMD4<Double> { SIMD4<Double>(c[0], c[1], c[2], c.count > 3 ? c[3] : 1) }
 
         var out: [ParticleInstance] = []
         out.reserveCapacity(births.count)
@@ -95,26 +97,51 @@ enum ParticleSystem {
             var p = SIMD3(o[0], o[1], o[2])
             switch c.emitter {
             case .point: break
-            case .line: p.x += (r(2) - 0.5) * e[0]; p.z += (r(4) - 0.5) * e[2]
-            case .box: p += SIMD3((r(2) - 0.5) * e[0], (r(3) - 0.5) * e[1], (r(4) - 0.5) * e[2])
-            case .sphere, .disc:
-                let u = r(2) * 2 * .pi, q = c.emitter == .disc ? 0 : r(3) * 2 - 1, ring = (1 - q * q).squareRoot(), far = c.emitter == .disc ? r(4).squareRoot() : pow(r(4), 1.0 / 3)
-                p += SIMD3(cos(u) * ring * e[0], (c.emitter == .disc ? sin(u) : q) * e[1], sin(u) * ring * e[2] * (c.emitter == .disc ? 0 : 1)) * far / 2
+            case .line:
+                p.x += (r(2) - 0.5) * e[0]
+                p.z += (r(4) - 0.5) * e[2]
+            case .box:
+                p.x += (r(2) - 0.5) * e[0]
+                p.y += (r(3) - 0.5) * e[1]
+                p.z += (r(4) - 0.5) * e[2]
+            case .sphere:
+                // Cube root keeps the ball evenly filled.
+                let turn = r(2) * 2 * Double.pi, height = r(3) * 2 - 1, far = pow(r(4), 1.0 / 3) / 2
+                let ring = (1 - height * height).squareRoot()
+                p.x += cos(turn) * ring * e[0] * far
+                p.y += height * e[1] * far
+                p.z += sin(turn) * ring * e[2] * far
+            case .disc:
+                let turn = r(2) * 2 * Double.pi, far = r(4).squareRoot() / 2
+                p.x += cos(turn) * e[0] * far
+                p.y += sin(turn) * e[1] * far
             case .grid:
                 let n = 12, i = k % (n * n)
-                p.x += (Double(i % n) / Double(n - 1) - 0.5) * e[0]; p.y += (Double(i / n) / Double(n - 1) - 0.5) * e[1]
+                p.x += (Double(i % n) / Double(n - 1) - 0.5) * e[0]
+                p.y += (Double(i / n) / Double(n - 1) - 0.5) * e[1]
             }
-            let angle = (direction(birth)[0] + (r(5) - 0.5) * spread(birth)[0] - 90) * .pi / 180, tilt = (r(6) - 0.5) * min(spread(birth)[0], 180) * .pi / 180 * (c.emitterSize.base.count > 2 && e[2] != 0 ? 1 : 0.35)
-            let velocity = SIMD3(cos(angle) * cos(tilt), sin(angle) * cos(tilt), sin(tilt)) * speed(birth)[0] * (1 + (r(7) * 2 - 1) * speedRandom)
+            let width = spread(birth)[0], angle = (direction(birth)[0] + (r(5) - 0.5) * width - 90) * Double.pi / 180
+            let depthSpread = e.count > 2 && e[2] != 0 ? 1.0 : 0.35
+            let tilt = (r(6) - 0.5) * min(width, 180) * Double.pi / 180 * depthSpread
+            let pace: Double = speed(birth)[0] * (1 + (r(7) * 2 - 1) * speedRandom)
+            let velocity = SIMD3<Double>(cos(angle) * cos(tilt), sin(angle) * cos(tilt), sin(tilt)) * pace
+            let start = p
             // Closed form of motion with air resistance, so no step by step simulation is needed.
             func state(_ s: Double) -> SIMD3<Double> {
-                let f = drag > 1e-4 ? (1 - exp(-drag * s)) / drag : s, fall = drag > 1e-4 ? (s - f) / drag : s * s / 2
-                var q = p + velocity * f + SIMD3(g[0], g[1], g[2]) * fall + SIMD3(w[0], w[1], w[2]) * s
-                if turbulence > 0 {
-                    let z = (birth + s) * tSpeed, u = p / tScale, grow = min(s, 1), i = seed + 0.1
-                    q += SIMD3(smoothNoise(u.x + z + u.y * 0.7, i), smoothNoise(u.y + z * 0.9 + u.x * 0.6 + 40, i + 2), smoothNoise(u.z + z * 0.8 + 90, i + 4) * 0.5) * turbulence * grow
-                    q += SIMD3(smoothNoise(Double(k) * 0.37 + z * 1.7, i + 6), smoothNoise(Double(k) * 0.41 + z * 1.6, i + 8), 0) * turbulence * grow * 0.4
-                }
+                var f = s, fall = s * s / 2
+                if drag > 1e-4 { f = (1 - exp(-drag * s)) / drag; fall = (s - f) / drag }
+                var q = start
+                q += velocity * f
+                q += gravity * fall
+                q += wind * s
+                guard turbulence > 0 else { return q }
+                let z = (birth + s) * tSpeed, u = start / tScale, i = seed + 0.1, own = Double(k), reach = turbulence * min(s, 1)
+                let nx = smoothNoise(u.x + z + u.y * 0.7, i)
+                let ny = smoothNoise(u.y + z * 0.9 + u.x * 0.6 + 40, i + 2)
+                let nz = smoothNoise(u.z + z * 0.8 + 90, i + 4) * 0.5
+                let mx = smoothNoise(own * 0.37 + z * 1.7, i + 6) * 0.4
+                let my = smoothNoise(own * 0.41 + z * 1.6, i + 8) * 0.4
+                q += SIMD3<Double>(nx + mx, ny + my, nz) * reach
                 return q
             }
             let q = state(age), screen = m * SIMD4(q.x, q.y, q.z, 1)
@@ -125,13 +152,16 @@ enum ParticleSystem {
             guard pixels > 0.05, alpha > 0.002 else { continue }
             var axis = SIMD2<Float>(1, 0), stretch: Float = 1
             if c.sprite == .streak {
-                let before = m * SIMD4(state(max(age - 1 / 60, 0)), 1), d = SIMD2(screen.x / screen.w - before.x / before.w, screen.y / screen.w - before.y / before.w), l = simd_length(d)
+                let before = m * SIMD4<Double>(state(max(age - 1.0 / 60, 0)), 1)
+                let now = SIMD2<Double>(screen.x, screen.y) / screen.w, then = SIMD2<Double>(before.x, before.y) / before.w
+                let d = now - then, l = simd_length(d)
                 if l > 1e-5 { axis = SIMD2<Float>(d / l) }
                 stretch = Float(max(2.2, l * 1.6 / max(pixels, 1)))
             }
-            let col = zip(a, b).map { $0 + ($1 - $0) * x }
-            out.append(ParticleInstance(center: SIMD4(Float(screen.x), Float(screen.y), 0, Float(screen.w)), color: SIMD4(Float(col[0]), Float(col[1]), Float(col[2]), Float(alpha * (col.count > 3 ? col[3] : 1))),
-                                        axis: axis, size: Float(pixels), rotation: Float(r(11) * 6.28 + spin * age * (r(12) < 0.5 ? -1 : 1)), stretch: stretch, seed: Float(r(13))))
+            let mixed = first4(a) + (first4(b) - first4(a)) * x
+            let turn: Double = r(11) * 6.28 + spin * age * (r(12) < 0.5 ? -1 : 1)
+            let color = SIMD4<Float>(Float(mixed.x), Float(mixed.y), Float(mixed.z), Float(alpha * mixed.w))
+            out.append(ParticleInstance(center: SIMD4<Float>(Float(screen.x), Float(screen.y), 0, Float(screen.w)), color: color, axis: axis, size: Float(pixels), rotation: Float(turn), stretch: stretch, seed: Float(r(13))))
         }
         // Solid sprites need the far ones first.
         if !c.isAdditive { out.sort { $0.center.w > $1.center.w } }

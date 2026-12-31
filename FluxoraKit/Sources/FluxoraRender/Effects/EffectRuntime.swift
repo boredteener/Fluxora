@@ -159,28 +159,9 @@ final class FXContext {
 
     // MARK: Shared building blocks
 
-    /// Gaussian blur with separate horizontal and vertical sigma in raster pixels. Wide blurs run on a reduced
-    /// copy, with the blur already added by reducing taken off the kernel, so the result matches at any width.
-    func gaussian(_ input: Surface, _ sx: Float, _ sy: Float, clampEdges: Bool = true) throws -> Surface {
-        guard max(sx, sy) > 0.15 else { return input }
-        var levels = 0
-        while max(sx, sy) / Float(1 << levels) > 9, min(input.width, input.height) >> (levels + 1) >= 24, levels < 6 { levels += 1 }
-        var s = input
-        for _ in 0..<levels { s = try half(s) }
-        let k = Float(1 << levels)
-        func remaining(_ sigma: Float) -> Float { max((max(sigma * sigma - (k * k - 1) * 0.42, 0)).squareRoot() / k, sigma > 0.15 ? 0.3 : 0) }
-        let edge: Float = clampEdges ? 1 : 0
-        if sx > 0.15 { s = try run("fxGaussian", s, params: [remaining(sx), 1, 0, edge]) }
-        if sy > 0.15 { s = try run("fxGaussian", s, params: [remaining(sy), 0, 1, edge]) }
-        return levels == 0 ? s : try run("fxUpscale", s, params: [0], size: (input.width, input.height))
-    }
-
-    func half(_ s: Surface) throws -> Surface {
-        let out = try pass.surface(max(1, (s.width + 1) / 2), max(1, (s.height + 1) / 2))
-        try pass.dispatch("halveImage", [s.texture], to: out.texture)
-        return out
-    }
-
+    /// Gaussian blur with separate horizontal and vertical sigma in raster pixels.
+    func gaussian(_ input: Surface, _ sx: Float, _ sy: Float, clampEdges: Bool = true) throws -> Surface { try pass.gaussian(input, sx, sy, clampEdges: clampEdges) }
+    func half(_ s: Surface) throws -> Surface { try pass.halved(s) }
     /// Mixes two images: 0 keeps `a`, 1 gives `b`.
     func mix(_ a: Surface, _ b: Surface, _ amount: Float) throws -> Surface { try run("fxMix", a, aux: b, params: [amount]) }
 
@@ -190,6 +171,35 @@ final class FXContext {
     }
 }
 
+extension Pass {
+    /// Runs an effect kernel on a plain picture, without a layer around it.
+    func fx(_ name: String, _ input: Surface, aux: Surface? = nil, _ params: [Float], size: (Int, Int)? = nil, format: MTLPixelFormat = .rgba16Float, scale: Float = 1) throws -> Surface {
+        let out = try surface(size?.0 ?? input.width, size?.1 ?? input.height, format), k = scale * Float(out.width) / Float(input.width)
+        let u = FXUniforms(size: out.size, origin: .zero, layerSize: out.size / k, scale: k, time: 0, frame: 0, fps: 30)
+        try withUnsafeBytes(of: u) { ub in
+            try params.withUnsafeBytes { try dispatch(name, [input.texture, (aux ?? input).texture], to: out.texture, uniforms: [(ub.baseAddress!, ub.count), ($0.baseAddress!, $0.count)]) }
+        }
+        try flushIfNeeded()
+        return out
+    }
+
+    /// Wide blurs run on a reduced copy, with the blur already added by reducing taken off the kernel, so the result matches at any width.
+    func gaussian(_ input: Surface, _ sx: Float, _ sy: Float, clampEdges: Bool = true) throws -> Surface {
+        guard max(sx, sy) > 0.15 else { return input }
+        var levels = 0
+        while max(sx, sy) / Float(1 << levels) > 9, min(input.width, input.height) >> (levels + 1) >= 24, levels < 6 { levels += 1 }
+        var s = input
+        for _ in 0..<levels { s = try halved(s) }
+        let k = Float(1 << levels), edge: Float = clampEdges ? 1 : 0
+        func remaining(_ sigma: Float) -> Float {
+            let left: Float = max(sigma * sigma - (k * k - 1) * 0.42, 0)
+            return max(left.squareRoot() / k, sigma > 0.15 ? 0.3 : 0)
+        }
+        if sx > 0.15 { s = try fx("fxGaussian", s, [remaining(sx), 1, 0, edge]) }
+        if sy > 0.15 { s = try fx("fxGaussian", s, [remaining(sy), 0, 1, edge]) }
+        return levels == 0 ? s : try fx("fxUpscale", s, [0], size: (input.width, input.height))
+    }
+}
 /// Services that need state between frames or work outside the GPU.
 protocol EffectHost: AnyObject {
     /// Motion between two images as an rg16Float texture. A point at `x` in `a` is found at `x + flow` in `b`, in texture coordinates.

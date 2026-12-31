@@ -1,3 +1,4 @@
+import CoreVideo
 import Foundation
 import Metal
 import simd
@@ -27,6 +28,12 @@ public final class GPU: @unchecked Sendable {
     private var compute: [String: MTLComputePipelineState] = [:]
     private var render: [String: MTLRenderPipelineState] = [:]
     let samplers: Samplers
+    /// Older feature sets, including the iPhone simulator, only accept whole threadgroups.
+    let hasFlexibleGrids: Bool
+    let textureCache: CVMetalTextureCache?
+    let depthState: MTLDepthStencilState
+    /// One empty pixel, for shader inputs that are not in use.
+    let blank: MTLTexture
 
     public static let shared: GPU? = try? GPU()
 
@@ -36,6 +43,14 @@ public final class GPU: @unchecked Sendable {
         self.queue = queue
         library = try device.makeDefaultLibrary(bundle: .module)
         samplers = Samplers(device: device)
+        var cache: CVMetalTextureCache?
+        CVMetalTextureCacheCreate(nil, nil, device, nil, &cache)
+        textureCache = cache
+        let depth = MTLDepthStencilDescriptor()
+        depth.depthCompareFunction = .less; depth.isDepthWriteEnabled = true
+        depthState = device.makeDepthStencilState(descriptor: depth)!
+        blank = device.makeTexture(descriptor: .texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 1, height: 1, mipmapped: false))!
+        hasFlexibleGrids = device.supportsFamily(.apple4) || device.supportsFamily(.mac2)
     }
 
     func computePipeline(_ name: String) throws -> MTLComputePipelineState {
@@ -193,22 +208,27 @@ public final class Pass {
 
     // MARK: Compute
 
-    func dispatch(_ name: String, _ textures: [MTLTexture?], to output: MTLTexture, uniforms: [(UnsafeRawPointer, Int)] = [],
+    func dispatch(_ name: String, _ textures: [MTLTexture?], to output: MTLTexture?, uniforms: [(UnsafeRawPointer, Int)] = [],
                   buffers: [MTLBuffer?] = [], samplers: [MTLSamplerState] = [], grid: (Int, Int)? = nil) throws {
         let p = try gpu.computePipeline(name)
         let e = computeEncoder()
         e.setComputePipelineState(p)
         for (i, t) in textures.enumerated() { e.setTexture(t, index: i) }
-        e.setTexture(output, index: textures.count)
+        if let output { e.setTexture(output, index: textures.count) }
         for (i, u) in uniforms.enumerated() { e.setBytes(u.0, length: u.1, index: i) }
         for (i, b) in buffers.enumerated() where b != nil { e.setBuffer(b, offset: 0, index: uniforms.count + i) }
         for (i, s) in samplers.enumerated() { e.setSamplerState(s, index: i) }
         let w = p.threadExecutionWidth, h = max(1, p.maxTotalThreadsPerThreadgroup / w)
-        e.dispatchThreads(MTLSize(width: grid?.0 ?? output.width, height: grid?.1 ?? output.height, depth: 1),
-                          threadsPerThreadgroup: MTLSize(width: w, height: h, depth: 1))
+        let gw = grid?.0 ?? output?.width ?? 1, gh = grid?.1 ?? output?.height ?? 1, group = MTLSize(width: w, height: h, depth: 1)
+        if gpu.hasFlexibleGrids { e.dispatchThreads(MTLSize(width: gw, height: gh, depth: 1), threadsPerThreadgroup: group) }
+        else { e.dispatchThreadgroups(MTLSize(width: (gw + w - 1) / w, height: (gh + h - 1) / h, depth: 1), threadsPerThreadgroup: group) }
         recorded += 1
     }
 
+    /// Same, with one struct as the uniforms.
+    func dispatch<T>(_ name: String, _ textures: [MTLTexture?], to output: MTLTexture?, value: T, buffers: [MTLBuffer?] = [], grid: (Int, Int)? = nil) throws {
+        try withUnsafeBytes(of: value) { try dispatch(name, textures, to: output, uniforms: [($0.baseAddress!, $0.count)], buffers: buffers, grid: grid) }
+    }
     func computeEncoder() -> MTLComputeCommandEncoder {
         if let e = encoder { return e }
         let e = buffer.makeComputeCommandEncoder()!
@@ -269,6 +289,23 @@ public final class Pass {
     private var failures = FailureBox()
     private final class FailureBox: @unchecked Sendable { let lock = NSLock(); var message: String? }
 
+    /// Submits the work so far, waits for it, and continues. For the few steps that need results on the CPU.
+    func sync() throws {
+        endCompute()
+        let current = buffer
+        commitCurrent()
+        current.waitUntilCompleted()
+        guard let b = gpu.queue.makeCommandBuffer() else { throw RenderError.outOfMemory }
+        buffer = b
+        recorded = 0
+        try throwIfFailed()
+    }
+
+    private func throwIfFailed() throws {
+        failures.lock.lock(); defer { failures.lock.unlock() }
+        if let m = failures.message { throw RenderError.commandFailed(m) }
+    }
+
     private func commitCurrent() {
         let objects = keptObjects, box = failures
         buffer.addCompletedHandler { b in
@@ -284,7 +321,6 @@ public final class Pass {
         commitCurrent()
         buffer.waitUntilCompleted()
         keptObjects.removeAll()
-        failures.lock.lock(); defer { failures.lock.unlock() }
-        if let m = failures.message { throw RenderError.commandFailed(m) }
+        try throwIfFailed()
     }
 }

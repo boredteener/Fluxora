@@ -15,6 +15,8 @@ FX(fxAverageFlow) { float2 uv = TEXEL; dst.write(float4((src.sample(sClamp, uv).
 FX(fxEchoStep) {
     float4 a = src.read(gid), b = aux.sample(sClamp, TEXEL) * p[0]; int m = int(p[1]); float4 o; if (m == 0) o = over(a, b); else if (m == 1) o = over(b, a); else if (m == 2) o = float4(a.rgb + b.rgb, max(a.a, b.a)); else if (m == 3) o = max(a, b); else if (m == 4) o = a + b - a * b; else o = a + b; dst.write(o, gid);
 }
+/// Transparency as a gray picture.
+FX(fxAlphaToGray) { dst.write(float4(src.sample(sClamp, TEXEL).a), gid); }
 FX(fxScaleColor) { dst.write(src.sample(sClamp, TEXEL) * p[0], gid); }
 /// Adds one moment of a time displaced picture. Inputs: sum so far, frame, map. p: index, count, source of time, angle, invert, contrast
 kernel void fxTimeSlice(texture2d<float, access::sample> sum [[texture(0)]], texture2d<float, access::sample> frame [[texture(1)]], texture2d<float, access::sample> map [[texture(2)]], texture2d<float, access::write> dst [[texture(3)]],

@@ -19,15 +19,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [FluxoraCoreTests, FluxoraRenderTests]
+        include:
+          - { name: core, only: FluxoraCoreTests }
+          - { name: engine, only: 'FluxoraRenderTests/GPUTests FluxoraRenderTests/CompositingTests FluxoraRenderTests/FlowTests' }
+          - { name: effects-a, only: 'FluxoraRenderTests/EffectTests/testBlurAndDetail FluxoraRenderTests/EffectTests/testGlow FluxoraRenderTests/EffectTests/testDistort FluxoraRenderTests/EffectTests/testColor FluxoraRenderTests/EffectTests/testMatteAndUtility' }
+          - { name: effects-b, only: 'FluxoraRenderTests/EffectTests/testShakeAndTime FluxoraRenderTests/EffectTests/testTransition FluxoraRenderTests/EffectTests/testGlitch FluxoraRenderTests/EffectTests/testStylize FluxoraRenderTests/EffectTests/testGenerate' }
     runs-on: macos-26
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Test ${{ matrix.suite }}
-        run: Tools/ci/test-kit.sh ${{ matrix.suite }}
+      - name: Test ${{ matrix.name }}
+        run: Tools/ci/test-kit.sh ${{ matrix.only }}
       - name: Publish results
         if: always()
         env:
           TOKEN: ${{ github.token }}
-        run: Tools/ci/publish.sh kit-${{ matrix.suite }}
+        run: Tools/ci/publish.sh kit-${{ matrix.name }}
