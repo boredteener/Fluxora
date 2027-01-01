@@ -1,0 +1,42 @@
+suites: FluxoraRenderTests/GPUTests FluxoraRenderTests/CompositingTests FluxoraRenderTests/FlowTests FluxoraRenderTests/TrackingTests FluxoraRenderTests/SubjectTests  exit: 65  seconds: 192
+FluxoraRenderTests/FlowTests.swift:85: error: -[FluxoraRenderTests.FlowTests testMeasuredMotionIsAccurate] : XCTAssertLessThan failed: ("0.2784595") is not less than ("0.25") - shift 31.0
+FluxoraRenderTests/FlowTests.swift:85: error: -[FluxoraRenderTests.FlowTests testMeasuredMotionIsAccurate] : XCTAssertLessThan failed: ("1.0361078") is not less than ("0.5") - shift 31.0, everywhere
+FluxoraRenderTests/TrackingTests.swift:42: error: -[FluxoraRenderTests.TrackingTests testPointTracker] : XCTAssertEqual failed: ("1") is not equal to ("45")
+FluxoraRenderTests/TrackingTests.swift:47: error: -[FluxoraRenderTests.TrackingTests testPointTracker] : XCTAssertEqual failed: ("1") is not equal to ("16") - lost(0.06131068989634514)
+FluxoraRenderTests/TrackingTests.swift:47: error: -[FluxoraRenderTests.TrackingTests testPointTracker] : XCTAssertEqualWithAccuracy failed: ("0.5") is not equal to ("0.0") +/- ("1e-09")
+--- tests
+	 Executed 16 tests, with 9 failures (0 unexpected) in 25.543 (25.562) seconds
+	 Executed 16 tests, with 9 failures (0 unexpected) in 25.543 (25.565) seconds
+	 Executed 3 tests, with 5 failures (0 unexpected) in 6.386 (6.389) seconds
+	 Executed 4 tests, with 4 failures (0 unexpected) in 6.823 (6.827) seconds
+	 Executed 7 tests, with 0 failures (0 unexpected) in 4.131 (4.138) seconds
+'-[FluxoraRenderTests.FlowTests testMeasuredMotionIsAccurate]' failed (3.494 seconds).
+'-[FluxoraRenderTests.TrackingTests testPointTracker]' failed (1.166 seconds).
+** TEST FAILED **
+METRIC camera path = worst error 1.11 px
+METRIC camera solve = 13.6 ms per frame
+METRIC flow neural shift 0.4,0.0 = on detail 0.05 px (90% below 0.27), everywhere 0.03 px (90% below 0.09), 117 ms Error: failed to analyze motion flow
+METRIC flow neural shift 150.0,-20.0 = on detail 15.16 px (90% below 94.11), everywhere 28.11 px (90% below 85.85), 147 ms Error: failed to analyze motion flow
+METRIC flow neural shift 31.0,12.0 = on detail 0.28 px (90% below 2.27), everywhere 1.04 px (90% below 2.37), 687 ms Error: failed to analyze motion flow
+METRIC flow neural shift 6.0,-3.0 = on detail 0.09 px (90% below 0.72), everywhere 0.20 px (90% below 0.70), 107 ms Error: failed to analyze motion flow
+METRIC flow search shift 0.4,0.0 = on detail 0.05 px (90% below 0.27), everywhere 0.03 px (90% below 0.09), 78 ms 
+METRIC flow search shift 150.0,-20.0 = on detail 15.16 px (90% below 94.11), everywhere 28.11 px (90% below 85.85), 197 ms 
+METRIC flow search shift 31.0,12.0 = on detail 0.28 px (90% below 2.27), everywhere 1.04 px (90% below 2.37), 61 ms 
+METRIC flow search shift 6.0,-3.0 = on detail 0.09 px (90% below 0.72), everywhere 0.20 px (90% below 0.70), 144 ms 
+METRIC interpolation FlowMotion = 35.5 dB, 362 ms 
+METRIC interpolation FlowMotion ML = 35.5 dB, 269 ms FlowMotion ML stopped working on this device, so FlowMotion is used instead.
+METRIC interpolation FlowMotion Neural = 35.5 dB, 775 ms FlowMotion Neural is not available on this device, so FlowMotion is used instead.
+METRIC interpolation Frame Blend = 25.6 dB, 55 ms 
+METRIC interpolation Off = 22.8 dB, 60 ms 
+METRIC photographs for the subject test = 5 of 44
+METRIC point tracker 102 = 45 of 45 frames, mean error 0.20 px, worst 0.43 px, finished
+METRIC point tracker 129 = 1 of 45 frames, mean error 0.00 px, worst 0.00 px, lost(0.05579208582639694)
+METRIC point tracker 75 = 1 of 45 frames, mean error 0.00 px, worst 0.00 px, lost(0.05620807409286499)
+METRIC region tracker flat = 36 of 36 frames, worst corner 0.35 px at the end
+METRIC region tracker perspective = 36 of 36 frames, worst corner 1.37 px at the end
+METRIC shake before and after = 12.35 px and 0.13 px per frame, zoom 116.6%
+METRIC subject in Eagle = 61 % kept, 38 % removed, 1167 ms 
+METRIC subject in Owl = 91 % kept, 9 % removed, 475 ms 
+METRIC subject in Parrot = 63 % kept, 37 % removed, 406 ms 
+METRIC subject in Penguin = 30 % kept, 70 % removed, 422 ms 
+METRIC subject in Zebra = 48 % kept, 52 % removed, 496 ms 
