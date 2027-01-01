@@ -1,0 +1,16 @@
+app build  exit: 65  seconds: 199
+App/Editor/GraphPanel.swift:221:128: error: 'outgoingEase' is inaccessible due to 'internal' protection level
+App/Editor/GraphPanel.swift:221:67: error: 'incomingEase' is inaccessible due to 'internal' protection level
+App/Editor/GraphView.swift:293:111: error: 'outgoingEase' is inaccessible due to 'internal' protection level
+App/Editor/GraphView.swift:293:54: error: 'incomingEase' is inaccessible due to 'internal' protection level
+App/Editor/GraphView.swift:309:39: error: 'outgoingEase' is inaccessible due to 'internal' protection level
+App/Editor/GraphView.swift:309:56: error: 'incomingEase' is inaccessible due to 'internal' protection level
+App/Editor/GraphView.swift:310:88: error: cannot convert value of type 'Float16' to expected argument type 'Double'
+App/Editor/GraphView.swift:460:122: error: 'outgoingEase' is inaccessible due to 'internal' protection level
+App/Editor/GraphView.swift:460:65: error: 'incomingEase' is inaccessible due to 'internal' protection level
+App/Editor/GraphView.swift:513:41: error: 'outgoingEase' is inaccessible due to 'internal' protection level
+App/Editor/GraphView.swift:513:58: error: 'incomingEase' is inaccessible due to 'internal' protection level
+App/Editor/GraphView.swift:514:134: error: 'outgoingEase' is inaccessible due to 'internal' protection level
+App/Editor/GraphView.swift:514:82: error: 'incomingEase' is inaccessible due to 'internal' protection level
+App/Panels/ContentSections.swift:91:86: error: binary operator '*' cannot be applied to operands of type 'simd_double4x4' and 'SIMD4<Double>'
+--- warnings
