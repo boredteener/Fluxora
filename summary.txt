@@ -1,0 +1,40 @@
+suites: FluxoraCoreTests FluxoraRenderTests/AudioTests FluxoraRenderTests/ExportTests  exit: 0  seconds: 223
+--- tests
+	 Executed 14 tests, with 0 failures (0 unexpected) in 19.326 (19.337) seconds
+	 Executed 14 tests, with 0 failures (0 unexpected) in 19.326 (19.338) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 1.398 (1.409) seconds
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.168 (0.186) seconds
+	 Executed 43 tests, with 0 failures (0 unexpected) in 1.566 (1.596) seconds
+	 Executed 43 tests, with 0 failures (0 unexpected) in 1.566 (1.598) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 16.293 (16.298) seconds
+	 Executed 8 tests, with 0 failures (0 unexpected) in 3.032 (3.038) seconds
+** TEST SUCCEEDED **
+METRIC alpha H.265 with alpha = 57.4 dB, inside SIMD4<Int>(126, 24, 11, 128), outside SIMD4<Int>(0, 0, 0, 0)
+METRIC alpha ProRes 4444 with alpha = 64.8 dB, inside SIMD4<Int>(128, 26, 13, 128), outside SIMD4<Int>(0, 0, 0, 0)
+METRIC beats at 100.0 = found 100.00 bpm, 40 beats, median offset -1.1 ms, confidence 1.00, 56 ms
+METRIC beats at 128.0 = found 128.00 bpm, 51 beats, median offset -1.2 ms, confidence 1.00, 46 ms
+METRIC beats at 140.0 = found 140.00 bpm, 56 beats, median offset -1.2 ms, confidence 1.00, 60 ms
+METRIC beats at 174.0 = found 174.00 bpm, 69 beats, median offset -1.3 ms, confidence 1.00, 52 ms
+METRIC beats at 84.0 = found 84.00 bpm, 34 beats, median offset -1.1 ms, confidence 1.00, 57 ms
+METRIC click placement click.m4a = 1.9995 s, expected 2.0000
+METRIC click placement click.wav = 1.9995 s, expected 2.0000
+METRIC encoders = H.264, H.265, H.265 10-bit, H.265 with alpha, ProRes 422, ProRes 422 HQ, ProRes 4444 with alpha, PNG sequence
+METRIC export H.264 = 36.9 dB at worst, 0.4 MB, 0.8 s
+METRIC export H.265 = 36.9 dB at worst, 0.2 MB, 0.6 s
+METRIC export H.265 10-bit = 37.0 dB at worst, 0.1 MB, 0.7 s
+METRIC export H.265 with alpha = 35.7 dB at worst, 0.2 MB, 1.2 s
+METRIC export ProRes 422 = 41.0 dB at worst, 5.1 MB, 1.1 s
+METRIC export ProRes 422 HQ = 41.1 dB at worst, 7.5 MB, 0.9 s
+METRIC export ProRes 4444 with alpha = 59.9 dB at worst, 9.7 MB, 0.6 s
+METRIC proxy = 640x360, 0.41 s for 40 frames
+METRIC sound placement after export = 0.5000 and 1.5000 s, expected 0.5000 and 1.5000
+METRIC tone 440 at -100.0% pitch kept = 440.00 Hz, level 0.354
+METRIC tone 440 at -100.0% tape = 440.00 Hz, level 0.354
+METRIC tone 440 at 150.0% pitch kept = 440.00 Hz, level 0.354
+METRIC tone 440 at 150.0% tape = 660.00 Hz, level 0.353
+METRIC tone 440 at 200.0% pitch kept = 440.00 Hz, level 0.354
+METRIC tone 440 at 200.0% tape = 880.00 Hz, level 0.353
+METRIC tone 440 at 50.0% pitch kept = 440.00 Hz, level 0.354
+METRIC tone 440 at 50.0% tape = 220.00 Hz, level 0.354
+METRIC tone 440 at 75.0% pitch kept = 440.00 Hz, level 0.354
+METRIC tone 440 at 75.0% tape = 330.00 Hz, level 0.354
