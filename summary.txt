@@ -1,0 +1,16 @@
+suites: FluxoraRenderTests/EffectTests/testBlurAndDetail FluxoraRenderTests/EffectTests/testGlow FluxoraRenderTests/EffectTests/testDistort FluxoraRenderTests/EffectTests/testColor FluxoraRenderTests/EffectTests/testMatteAndUtility  exit: 65  seconds: 205
+FluxoraRenderTests/EffectTests.swift:108: error: -[FluxoraRenderTests.EffectTests testMatteAndUtility] : XCTAssertTrue failed - Controls without effect: utility.transform.blur
+--- tests
+	 Executed 5 tests, with 1 failure (0 unexpected) in 28.110 (28.116) seconds
+	 Executed 5 tests, with 1 failure (0 unexpected) in 28.110 (28.117) seconds
+	 Executed 5 tests, with 1 failure (0 unexpected) in 28.110 (28.118) seconds
+'-[FluxoraRenderTests.EffectTests testMatteAndUtility]' failed (8.014 seconds).
+** TEST FAILED **
+METRIC blur = 16 effects in 2.8 s
+METRIC color = 28 effects in 3.7 s
+METRIC detail = 11 effects in 0.7 s
+METRIC distort = 31 effects in 4.6 s
+METRIC glow = 20 effects in 6.4 s
+METRIC grade = 23 effects in 1.4 s
+METRIC matte = 14 effects in 2.3 s
+METRIC utility = 9 effects in 3.9 s
