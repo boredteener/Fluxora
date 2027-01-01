@@ -129,7 +129,7 @@ extension EffectCatalog {
         ], .kernel("fxStrobe")),
 
         fx("sparkle", "Sparkle", .glow, "Twinkling stars that settle on bright spots.", ["glitter", "bling", "shine"], [
-            .pct("threshold", "Threshold", 65), .pct("density", "Density", 45), .px("size", "Size", 60, 4...300), .pct("brightness", "Brightness", 100, 0...400),
+            .pct("threshold", "Threshold", 52), .pct("density", "Density", 60), .px("size", "Size", 64, 4...300), .pct("brightness", "Brightness", 130, 0...400),
             .color("color", "Color", 1, 0.96, 0.88), .pct("twinkle", "Twinkle", 80), .int("points", "Points", 4, 4...8), .seed(),
         ], .kernel("fxSparkle")),
 

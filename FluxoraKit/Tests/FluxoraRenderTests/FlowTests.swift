@@ -71,11 +71,18 @@ final class FlowTests: XCTestCase {
                 let v = try vectors(pair.forward, pass), w = pair.forward.width, h = pair.forward.height, k = Float(w) / 640
                 // Pixels that leave the frame cannot be found again, so a border as wide as the shift is left out.
                 let mx = Int(Float(abs(dx)) * k) + 12, my = Int(Float(abs(dy)) * k) + 12
-                var errors: [Float] = []
-                for j in my..<(h - my) { for i in mx..<(w - mx) { errors.append(simd_distance(v[j * w + i] / k, SIMD2(Float(dx), Float(dy)))) } }
-                errors.sort()
-                metric("flow \(neural ? "neural" : "search") shift \(dx),\(dy)", String(format: "median error %.2f px, 90%% below %.2f px, %.0f ms %@", errors[errors.count / 2], errors[errors.count * 9 / 10], Date().timeIntervalSince(start) * 1000, neural ? (engine.neuralProblem ?? "network used") : ""))
-                if !neural { XCTAssertLessThan(errors[errors.count / 2], dx > 100 ? 1.5 : 0.35, "shift \(dx)") }
+                // On a plain surface movement cannot be seen, so places with detail are also counted on their own.
+                let shown = Pixels(a)
+                func plain(_ x: Int, _ y: Int) -> Bool { let c = shown[x, y]; return [(3, 0), (-3, 0), (0, 3), (0, -3)].allSatisfy { let d = shown[x + $0.0, y + $0.1] &- c; return abs(d.x) + abs(d.y) + abs(d.z) < 24 } }
+                var errors: [Float] = [], detailed: [Float] = []
+                for j in my..<(h - my) { for i in mx..<(w - mx) {
+                    let e = simd_distance(v[j * w + i] / k, SIMD2(Float(dx), Float(dy)))
+                    errors.append(e)
+                    if !plain(Int(Float(i) / k), Int(Float(j) / k)) { detailed.append(e) }
+                } }
+                errors.sort(); detailed.sort()
+                metric("flow \(neural ? "neural" : "search") shift \(dx),\(dy)", String(format: "on detail %.2f px (90%% below %.2f), everywhere %.2f px (90%% below %.2f), %.0f ms %@", detailed[detailed.count / 2], detailed[detailed.count * 9 / 10], errors[errors.count / 2], errors[errors.count * 9 / 10], Date().timeIntervalSince(start) * 1000, neural ? (engine.neuralProblem ?? "network used") : ""))
+                if !neural { XCTAssertLessThan(detailed[detailed.count / 2], dx > 100 ? 0.8 : 0.25, "shift \(dx)"); XCTAssertLessThan(errors[errors.count / 2], dx > 100 ? 3 : 0.5, "shift \(dx), everywhere") }
             }
         }
     }

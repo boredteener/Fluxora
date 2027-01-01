@@ -104,6 +104,8 @@ final class Bench {
     let green: Asset
     /// A figure, text and soft shapes on nothing, for effects that work on outlines.
     let cutout: Asset
+    /// A figure with a rim of background color, as a poor key leaves it.
+    let fringe: Asset
 
     init() throws {
         let place = FileManager.default.temporaryDirectory.appendingPathComponent("bench-\(UUID().uuidString)")
@@ -138,6 +140,9 @@ final class Bench {
             ctx.setFillColor(CGColor(colorSpace: space, components: [0.9, 0.2, 0.4, 0.5])!); ctx.fill(CGRect(x: 980, y: 110, width: 180, height: 170))
             let fade = CGGradient(colorsSpace: space, colors: [CGColor(colorSpace: space, components: [1, 1, 1, 1])!, CGColor(colorSpace: space, components: [1, 1, 1, 0])!] as CFArray, locations: [0, 1])!
             ctx.drawRadialGradient(fade, startCenter: CGPoint(x: 1120, y: 590), startRadius: 0, endCenter: CGPoint(x: 1120, y: 590), endRadius: 90, options: [])
+        }
+        fringe = try picture("fringe.png", 1280, 720) { ctx in
+            for i in 0..<16 { let a = Double(i) * .pi / 8; ctx.saveGState(); ctx.setShadow(offset: CGSize(width: cos(a) * 4, height: sin(a) * 4), blur: 2, color: CGColor(colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!, components: [0.1, 0.9, 0.2, 0.6])!); ctx.beginTransparencyLayer(auxiliaryInfo: nil); Self.figure(ctx, 640, 0, 1.6); ctx.endTransparencyLayer(); ctx.restoreGState() }
         }
         var cube = "TITLE \"test\"\nLUT_3D_SIZE 9\n"
         for b in 0..<9 { for g in 0..<9 { for r in 0..<9 { cube += "\(1 - Double(r) / 8) \(Double(g) / 8 * 0.8) \(Double(b) / 8)\n" } } }
@@ -182,12 +187,12 @@ final class Bench {
     // MARK: Projects
 
     /// What an effect is tried on.
-    enum Scene: CaseIterable { case full, cutout, moving, noisy, green }
+    enum Scene: CaseIterable { case full, cutout, moving, noisy, green, fringe }
 
     /// Composition whose main layer is the scene with things moving in it, plus a map layer for effects that need one.
     func effectProject(width: Int = 640, height: Int = 360, still: Bool = false, _ scene: Scene = .full) -> (Project, layer: UUID) {
         var inner = Composition(name: "Scene", width: width, height: height, fps: 30, duration: 4)
-        let c = inner.size / 2, picture = scene == .green ? green : scene == .cutout ? cutout : photo
+        let c = inner.size / 2, picture = scene == .green ? green : scene == .cutout ? cutout : scene == .fringe ? fringe : photo
         var back = Layer(name: "Photo", content: .image(picture.id), duration: 4, transform: Transform(anchor: [Double(picture.width) / 2, Double(picture.height) / 2, 0], position: [c.x, c.y, 0]))
         let k = Double(width) / Double(picture.width) * 100
         back.transform.scale = Property([k, k, 100])
@@ -212,7 +217,7 @@ final class Bench {
         comp.layers = [main, other]
         var p = Project(name: "Effects", composition: comp)
         p.compositions.append(inner)
-        p.assets = [photo, map, lut, green, cutout]
+        p.assets = [photo, map, lut, green, cutout, fringe]
         return (p, main.id)
     }
 
@@ -230,7 +235,7 @@ final class Bench {
 
     /// Settings for effects that change nothing until they are adjusted, which is how such tools have to start.
     static let demo: [String: [String: [Double]]] = [
-        "utility.transform": ["scaleX": [70], "scaleY": [70], "rotation": [12]], "utility.crop": ["left": [12], "right": [18], "top": [10]], "utility.offset": ["x": [35], "y": [12]],
+        "matte.set": ["channel": [1]], "utility.transform": ["scaleX": [70], "scaleY": [70], "rotation": [12]], "utility.crop": ["left": [12], "right": [18], "top": [10]], "utility.offset": ["x": [35], "y": [12]],
         "utility.channels": ["r": [2], "b": [0]], "utility.alphalevels": ["black": [30], "gamma": [0.6]], "color.curves": ["master": [0, 0, 0.3, 0.16, 0.7, 0.86, 1, 1]], "color.legal": ["high": [80], "saturation": [35]],
         "distort.mesh": ["p4": [0.62, 0.38], "p1": [0.5, 0.12]], "distort.corner": ["tl": [0.12, 0.1], "br": [0.9, 0.82]], "stylize.tile": ["width": [45], "height": [45]],
     ]
@@ -238,9 +243,10 @@ final class Bench {
     static func scene(for id: String) -> Scene {
         switch id {
         case "matte.chroma", "matte.spill": return .green
+        case "matte.defringe": return .fringe
         case "detail.temporal", "detail.denoise", "detail.dust": return .noisy
         case "blur.optical", "glitch.interlace", "glitch.datamosh": return .moving
-        case "glow.rim", "glow.outer", "glow.inner", "glow.aura", "matte.choke", "matte.feather", "matte.defringe", "matte.solid", "matte.invert", "stylize.stroke", "stylize.shadow", "stylize.inner", "stylize.longshadow", "stylize.bevel", "stylize.extrude", "utility.alphalevels": return .cutout
+        case "glow.rim", "glow.outer", "glow.inner", "glow.aura", "matte.choke", "matte.feather", "matte.solid", "matte.invert", "stylize.stroke", "stylize.shadow", "stylize.inner", "stylize.longshadow", "stylize.bevel", "stylize.extrude", "utility.alphalevels": return .cutout
         default: return id.hasPrefix("time.") ? .moving : .full
         }
     }

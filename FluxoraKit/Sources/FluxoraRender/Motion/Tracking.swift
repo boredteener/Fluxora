@@ -281,6 +281,11 @@ public struct RegionSample: Sendable {
     public func apply(_ p: Vec2) -> Vec2 { RobustFit.project(transform, p) }
 }
 
+public enum TrackingError: LocalizedError {
+    case tooPlain
+    public var errorDescription: String? { "There isn't enough detail here to follow. Put the tracker on a corner, a spot or something else that stands out." }
+}
+
 /// Measures movement in a layer. Uses the picture as it appears in the timeline, so retimed clips track correctly.
 public final class MotionTracker {
     private let renderer: Renderer
@@ -313,15 +318,25 @@ public final class MotionTracker {
         let all = times(from, to)
         var image = try picture(all[0]), at = start * image.scale - 0.5
         let r = min(max(Int((pattern * image.scale).rounded()), 5), 40), reach = min(max(Int((search * image.scale).rounded()), 4), 120)
-        var model = Self.normalized(image, at, r), speed = Vec2(0, 0), out = [TrackSample(time: all[0], position: start, confidence: 1)]
+        guard Self.holds(image, at, r) else { throw TrackingError.tooPlain }
+        // Everything is compared with this picture, turned and resized the way the spot has turned and grown since.
+        var reference = image, anchor = at, turn = Vec2(1, 0), aligner = Self.aligner(image, at, r)
+        var speed = Vec2(0, 0), out = [TrackSample(time: all[0], position: start, confidence: 1)]
         for (n, t) in all.enumerated().dropFirst() {
             image = try picture(t)
-            guard let (place, score) = Self.search(model, image, near: at + speed, r, reach) else { break }
+            let model = Self.normalized(reference, anchor, r, turn: turn)
+            guard var (place, score) = Self.search(model, image, near: at + speed, r, reach) else { break }
+            let b = place - Similarity(a: turn, b: [0, 0]).apply(anchor)
+            if let fine = aligner?.align(image, start: Similarity(a: turn, b: b).matrix), fine.score > score - 0.08 {
+                let q = RobustFit.project(fine.matrix, anchor), k = Vec2(fine.matrix.columns.0.x, fine.matrix.columns.0.y)
+                if simd_distance(q, place) < max(3, Double(r) * 0.4), simd_length(k) > 0.25, simd_length(k) < 4 { place = q; turn = k; score = max(score, min(fine.score, 1)) }
+            }
             guard score > 0.45, place.x > 0, place.y > 0, place.x < Double(image.width), place.y < Double(image.height) else { break }
             speed = place - at
             at = place
-            // The pattern is renewed only after it has changed noticeably, because every renewal adds a tiny error.
-            if score < 0.9 { model = Self.normalized(image, at, r) }
+            // The reference is renewed only when the spot has really changed, because every renewal adds a tiny error. A very low
+            // score means something is in front of it, and that must not become the new reference.
+            if score < 0.8, score > 0.62 { reference = image; anchor = at; turn = Vec2(1, 0); aligner = Self.aligner(image, at, r) }
             let s = TrackSample(time: t, position: (at + 0.5) / image.scale, confidence: score)
             out.append(s)
             if !progress(Double(n) / Double(all.count - 1), s) { break }
@@ -329,15 +344,50 @@ public final class MotionTracker {
         return out
     }
 
+    private static func aligner(_ g: GrayImage, _ p: Vec2, _ r: Int) -> PlanarAligner? {
+        let d = Vec2(Double(r), Double(r))
+        return PlanarAligner(g, from: p - d, to: p + d, model: .similarity) { _ in true }
+    }
+
+    /// False on plain surfaces and along straight edges, where a pattern looks the same after it has moved.
+    private static func holds(_ g: GrayImage, _ p: Vec2, _ r: Int) -> Bool {
+        let n = r * 2 + 1
+        var v = [Float](repeating: 0, count: n * n), xx = 0.0, yy = 0.0, xy = 0.0
+        g.patch(p.x, p.y, radius: r, into: &v)
+        for j in 1..<(n - 1) { for i in 1..<(n - 1) { let c = j * n + i, a = Double(v[c + 1] - v[c - 1]) / 2, b = Double(v[c + n] - v[c - n]) / 2; xx += a * a; yy += b * b; xy += a * b } }
+        let m = (xx + yy) / 2, weakest = m - max(m * m - (xx * yy - xy * xy), 0).squareRoot()
+        return weakest / Double((n - 2) * (n - 2)) > 0.4
+    }
+
+    /// Pattern around a place. With `turn`, the picture is read as if it had been turned and resized by that much.
+    private static func normalized(_ g: GrayImage, _ p: Vec2, _ r: Int, turn: Vec2) -> [Float] {
+        if turn == Vec2(1, 0) { return normalized(g, p, r) }
+        let back = Similarity(a: turn, b: [0, 0]).inverse, n = r * 2 + 1
+        var out = [Float](repeating: 0, count: n * n)
+        for j in 0..<n { for i in 0..<n {
+            let q = p + back.apply(Vec2(Double(i - r), Double(j - r))), x = min(max(q.x, 0), Double(g.width) - 1.001), y = min(max(q.y, 0), Double(g.height) - 1.001)
+            let ix = Int(x), iy = Int(y), fx = Float(x - Double(ix)), fy = Float(y - Double(iy)), c = iy * g.width + ix
+            let top = g.data[c] + (g.data[c + 1] - g.data[c]) * fx, bottom = g.data[c + g.width] + (g.data[c + g.width + 1] - g.data[c + g.width]) * fx
+            out[j * n + i] = top + (bottom - top) * fy
+        } }
+        level(&out)
+        return out
+    }
+
     private static func normalized(_ g: GrayImage, _ p: Vec2, _ r: Int) -> [Float] {
         var out = [Float](repeating: 0, count: (r * 2 + 1) * (r * 2 + 1))
         g.patch(p.x, p.y, radius: r, into: &out)
+        level(&out)
+        return out
+    }
+
+    /// Removes brightness and contrast, so only the pattern is left.
+    private static func level(_ out: inout [Float]) {
         let mean = out.reduce(0, +) / Float(out.count)
         var length: Float = 0
         for i in out.indices { out[i] -= mean; length += out[i] * out[i] }
         let k = 1 / max(length.squareRoot(), 1e-3)
         for i in out.indices { out[i] *= k }
-        return out
     }
 
     /// Best match by normalized correlation, first on every second pixel and then exactly, down to parts of a pixel.
@@ -375,22 +425,41 @@ public final class MotionTracker {
     }
 
     /// Follows everything inside an outline, for masks and corner pins. With `perspective`, flat surfaces that turn are followed too.
+    ///
+    /// Tracked points give the rough movement since the last frame, however fast it is. Comparing the whole area with the first
+    /// frame then settles the exact position.
     public func trackRegion(_ outline: [Vec2], perspective: Bool, from: Double, to: Double, progress: (Double, RegionSample) -> Bool) throws -> [RegionSample] {
         let all = times(from, to)
-        var before = try picture(all[0]), total = matrix_identity_double3x3, out = [RegionSample(time: all[0], transform: total, confidence: 1)]
-        let k = before.scale, toImage = simd_double3x3(columns: ([k, 0, 0], [0, k, 0], [-0.5, -0.5, 1])), toLayer = toImage.inverse
+        var before = try picture(all[0]), out = [RegionSample(time: all[0], transform: matrix_identity_double3x3, confidence: 1)]
+        let k = before.scale, toImage = simd_double3x3(columns: ([k, 0, 0], [0, k, 0], [-0.5, -0.5, 1])), toLayer = toImage.inverse, first = outline.map { RobustFit.project(toImage, $0) }
+        func anchor(_ g: GrayImage, _ shape: [Vec2]) -> PlanarAligner? {
+            guard let p = shape.first else { return nil }
+            return PlanarAligner(g, from: shape.reduce(p, simd_min), to: shape.reduce(p, simd_max), model: perspective ? .perspective : .similarity) { Triangulator.contains(shape, $0) }
+        }
+        // `total` runs from the first picture to the current one, `base` from the first picture to the reference.
+        var total = matrix_identity_double3x3, base = total, last = total, aligner = anchor(before, first)
         for (n, t) in all.enumerated().dropFirst() {
-            let now = try picture(t), shape = outline.map { RobustFit.project(toImage * total, $0) }
+            let now = try picture(t), shape = first.map { RobustFit.project(total, $0) }
             let p = PointFlow.features(before, count: 160) { x, y in Triangulator.contains(shape, Vec2(x, y)) }, q = PointFlow.follow(p, from: before, to: now)
             let pairs = zip(p, q).compactMap { a, b in b.map { (a, $0) } }, from = pairs.map(\.0), to = pairs.map(\.1)
             var step: simd_double3x3?, share = 0.0
-            if perspective, let (m, c) = RobustFit.homography(from, to), c >= 12 { step = m; share = Double(c) / Double(p.count) }
-            else if let (m, c) = RobustFit.similarity(from, to) { step = m.matrix; share = Double(c) / Double(p.count) }
-            guard let step, share > 0.12 else { break }
-            total = toLayer * step * toImage * total
-            total = total * (1 / total.columns.2.z)
+            if let (m, c) = RobustFit.similarity(from, to) { step = m.matrix; share = Double(c) / Double(max(p.count, 1)) }
+            if perspective, let (m, c) = RobustFit.homography(from, to), c >= 16 { step = m; share = Double(c) / Double(p.count) }
+            if share < 0.12 { step = nil }
+            // Without enough points the area is expected to keep going the way it went before.
+            let guess = (step ?? last) * total
+            var found: simd_double3x3?, confidence = 0.0
+            if let fine = aligner?.align(now, start: guess * base.inverse), fine.score > 0.5 { found = fine.matrix * base; confidence = fine.score }
+            else if step != nil { found = guess; confidence = min(share, 0.5) }
+            guard var next = found else { break }
+            next = next * (1 / next.columns.2.z)
+            last = next * total.inverse
+            total = next
             before = now
-            let s = RegionSample(time: t, transform: total, confidence: min(share, 1))
+            if confidence < 0.8, confidence > 0.3 { base = total; aligner = anchor(now, first.map { RobustFit.project(total, $0) }) }
+            var inLayer = toLayer * total * toImage
+            inLayer = inLayer * (1 / inLayer.columns.2.z)
+            let s = RegionSample(time: t, transform: inLayer, confidence: min(confidence, 1))
             out.append(s)
             if !progress(Double(n) / Double(all.count - 1), s) { break }
         }

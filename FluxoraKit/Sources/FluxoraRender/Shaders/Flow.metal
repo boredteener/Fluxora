@@ -116,6 +116,60 @@ kernel void flowSmooth(texture2d<float, access::sample> A [[texture(0)]], textur
     dst.write(float4(mix(own, sum / max(total, 1e-6), u.p.z), 0, 0), gid);
 }
 
+/// Certainty of the motion at one place. x: along the strongest slope, y: across it, zw: direction of the strongest slope.
+/// Corners and texture are certain in both directions, an edge in one, a plain surface in none.
+static float4 certainty(texture2d<float, access::sample> A, float2 uv, float2 t) {
+    float xx = 0, yy = 0, xy = 0;
+    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+        float2 s = A.sample(sClamp, uv + float2(x, y) * t).gb;
+        xx += s.x * s.x; yy += s.y * s.y; xy += s.x * s.y;
+    }
+    xx /= 25; yy /= 25; xy /= 25;
+    float m = (xx + yy) / 2, d = sqrt(max((xx - yy) * (xx - yy) / 4 + xy * xy, 0.0)), a = m + d, b = max(m - d, 0.0);
+    float2 n = abs(xy) > 1e-12 ? normalize(float2(a - yy, xy)) : xx >= yy ? float2(1, 0) : float2(0, 1);
+    return float4(a * a / (a * a + 4e-9), b * b / (b * b + 4e-9), n);
+}
+
+/// First step of spreading: every vector with a weight that says how certain it is.
+kernel void flowWeigh(texture2d<float, access::sample> A [[texture(0)]], texture2d<float, access::sample> B [[texture(1)]],
+                      texture2d<float, access::sample> flow [[texture(2)]], texture2d<float, access::write> dst [[texture(3)]],
+                      constant FlowUniforms &u [[buffer(0)]], uint2 gid [[thread_position_in_grid]]) {
+    float2 t = 1 / u.size, uv = (float2(gid) + 0.5) * t, f = flow.sample(sPoint, uv).rg, to = uv + f;
+    float e = A.sample(sClamp, uv).r - B.sample(sClamp, to).r, c = certainty(A, uv, t).y / (1 + e * e * 400);
+    if (any(to < 0) || any(to > 1)) c *= 0.1;
+    dst.write(float4(f, max(c, 1e-3), 1), gid);
+}
+
+/// Half size version in which certain vectors count more.
+kernel void flowPull(texture2d<float, access::read> src [[texture(0)]], texture2d<float, access::write> dst [[texture(1)]], uint2 gid [[thread_position_in_grid]]) {
+    int2 limit = int2(src.get_width(), src.get_height()) - 1; float2 sum = 0; float total = 0;
+    const float k[4] = { 1, 3, 3, 1 };
+    for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) {
+        float4 s = src.read(uint2(clamp(int2(gid) * 2 + int2(x, y) - 1, int2(0), limit)));
+        float w = k[x] * k[y] * s.z;
+        sum += s.xy * w; total += w;
+    }
+    dst.write(float4(sum / max(total, 1e-6), clamp(total / 64 * 2, 1e-3, 1.0), 1), gid);
+}
+
+/// Way back up: uncertain vectors take over what the wider neighbourhood says.
+kernel void flowPush(texture2d<float, access::read> own [[texture(0)]], texture2d<float, access::sample> wide [[texture(1)]], texture2d<float, access::write> dst [[texture(2)]], uint2 gid [[thread_position_in_grid]]) {
+    float4 s = own.read(gid);
+    float2 uv = (float2(gid) + 0.5) / float2(own.get_width(), own.get_height());
+    dst.write(float4(mix(wide.sample(sClamp, uv).xy, s.xy, smoothstep(0.0, 0.6, s.z)), s.z, 1), gid);
+}
+
+/// Puts the spread motion in place, but keeps what each pixel knows for itself. An edge knows its movement in one direction only.
+kernel void flowSettle(texture2d<float, access::sample> A [[texture(0)]], texture2d<float, access::sample> B [[texture(1)]],
+                       texture2d<float, access::sample> flow [[texture(2)]], texture2d<float, access::sample> wide [[texture(3)]], texture2d<float, access::write> dst [[texture(4)]],
+                       constant FlowUniforms &u [[buffer(0)]], uint2 gid [[thread_position_in_grid]]) {
+    float2 t = 1 / u.size, uv = (float2(gid) + 0.5) * t, f = flow.sample(sPoint, uv).rg * u.size, w = wide.sample(sPoint, uv).rg * u.size, d = f - w;
+    float e = A.sample(sClamp, uv).r - B.sample(sClamp, uv + f * t).r, match = 1 / (1 + e * e * 400);
+    float4 c = certainty(A, uv, t);
+    float2 n = c.zw, s = float2(-n.y, n.x);
+    dst.write(float4((w + (n * dot(d, n) * c.x + s * dot(d, s) * c.y) * match) * t, 0, 0), gid);
+}
+
 /// Weighted median over a wide window: every vector votes, weighted by how much its pixel belongs to the same surface.
 /// Unlike an average it never invents a motion between two objects, so outlines come out clean. p: step, colour range.
 kernel void flowMedian(texture2d<float, access::sample> A [[texture(0)]], texture2d<float, access::sample> B [[texture(1)]],

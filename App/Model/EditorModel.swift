@@ -51,19 +51,12 @@ enum PanelTab: String, CaseIterable, Identifiable {
     }
 }
 
-/// Asks for a number with the keyboard.
-struct NumberEntry: Identifiable {
-    let id = UUID()
-    var title: String
-    var value: Double
-    var unit: String
-    var commit: (Double) -> Void
-}
-
 struct TextEntry: Identifiable {
     let id = UUID()
     var title: String
     var value: String
+    /// Text layers may have several lines, names only one.
+    var hasLines = false
     var commit: (String) -> Void
 }
 
@@ -100,13 +93,20 @@ struct TextEntry: Identifiable {
     var tab: PanelTab? = .layer
     var tool = CanvasTool.select
     var pathTarget: PathTarget?
+    /// Point of the edited path that was tapped last.
+    var pickedVertex: Int?
+    /// When on, the two handles of a point move on their own.
+    var breaksHandles = false
+    /// Effect whose positions can be dragged on the preview.
+    var activeEffect: UUID?
     var showsHandles = true
     var showsGuides = false
     var showsTransparency = false { didSet { refreshScene() } }
     var showsEffectBrowser = false
     var notice: Notice?
     var problem: String?
-    var number: NumberEntry?
+    /// Property whose expression is being written.
+    var expression: PropRef?
     var text: TextEntry?
     var tasks: [LongTask] = []
     var toast: String?
@@ -222,6 +222,7 @@ struct TextEntry: Identifiable {
         if let p = primaryID, selection.contains(p) { return }
         primaryID = comp.layers.first { selection.contains($0.id) }?.id
         pathTarget = nil
+        activeEffect = nil
         keys = keys.filter { selection.contains($0.layer) }
         if tool == .pen || tool == .trackPoint || tool == .trackRegion { tool = .select }
         if let p = primary, let g = graphProp, PropIndex.find(g, in: p) == nil { graphProp = nil }

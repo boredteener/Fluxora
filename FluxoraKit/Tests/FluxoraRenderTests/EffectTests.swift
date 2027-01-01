@@ -71,7 +71,7 @@ final class EffectTests: XCTestCase {
                         }
                         return false
                     }
-                    if try matters(home, e, [time, 0.2, 3.7]) { continue }
+                    if try matters(home, e, [time, 0.2, 3.7] + (category == .shake ? [0.42, 0.58] : [])) { continue }
                     // Some controls only count together with another one, such as the points of a star while the shape is a circle.
                     var found = false
                     for s in [scene, .cutout, .moving] where !found {
@@ -81,7 +81,7 @@ final class EffectTests: XCTestCase {
                             let options: [[Double]]
                             switch q.kind {
                             case .toggle, .choice: options = Self.alternatives(q)
-                            case .slider, .integer, .angle: options = Array(Self.alternatives(q).prefix(2))
+                            case .slider, .integer, .angle, .point: options = Array(Self.alternatives(q).prefix(2))
                             default: options = []
                             }
                             for o in options where !found {
@@ -112,13 +112,13 @@ final class EffectTests: XCTestCase {
         let d = p.defaults
         switch p.kind {
         case .slider(let r, _): let span = r.upperBound - r.lowerBound; return [[d[0] + min(span * 0.35, max(abs(d[0]), span * 0.02))], [(r.lowerBound + r.upperBound) / 2], [r.upperBound], [r.lowerBound]].filter { r.contains($0[0]) && $0 != d }
-        case .integer(let r): return [[min(d[0] + 1, r.upperBound)], [r.lowerBound], [min(d[0] * 2 + 2, r.upperBound)]].filter { $0 != d }
+        case .integer(let r): return [[min(d[0] + 1, r.upperBound)], [((r.lowerBound + r.upperBound) / 2).rounded()], [r.lowerBound], [min(d[0] * 2 + 2, r.upperBound)]].filter { $0 != d }
         case .angle: return [[d[0] + 40], [d[0] + 150]]
-        case .point: return [[d[0] > 0.5 ? d[0] - 0.3 : d[0] + 0.3, d[1]], [d[0], d[1] > 0.5 ? d[1] - 0.3 : d[1] + 0.3]]
+        case .point: return [[d[0] > 0.5 ? d[0] - 0.45 : d[0] + 0.45, d[1]], [d[0], d[1] > 0.5 ? d[1] - 0.45 : d[1] + 0.45]]
         case .color: return [[1 - d[0], 1 - d[1], 1 - d[2], 1], [0.1, 0.9, 0.3, 1]]
         case .toggle: return [[1 - d[0]]]
         case .choice(let o): return o.indices.map { [Double($0)] }.filter { $0 != d }
-        case .seed: return [[d[0] + 1], [d[0] + 7]]
+        case .seed: return [[d[0] + 1], [d[0] + 7], [d[0] + 2], [d[0] + 3]]
         case .curve: return [[0, 0, 0.5, 0.8, 1, 1]]
         case .wheel: return [[0.3, 0, -0.2, 0], [0, 0, 0, 0.3]]
         case .layer, .lut: return []
@@ -149,7 +149,8 @@ final class SubjectTests: XCTestCase {
         for url in chosen {
             guard let s = CGImageSourceCreateWithURL(url as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(s, 0, nil) else { continue }
             let name = UUID().uuidString + "." + url.pathExtension
-            try FileManager.default.copyItem(at: url, to: bench.folder.appendingPathComponent(name))
+            // These files are links, so the contents are copied.
+            try Data(contentsOf: url).write(to: bench.folder.appendingPathComponent(name))
             var a = Asset(name: "subject", kind: .image, fileName: name)
             a.width = image.width; a.height = image.height
             var c = Composition(name: "Subject", width: 320, height: 320, fps: 30, duration: 1)

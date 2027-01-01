@@ -215,18 +215,35 @@ extension EditorModel {
         if end > comp.duration + 1e-6 { editComp("Extend Composition") { $0.duration = $0.snapped(end) } }
     }
 
+    /// The first clip that is trimmed or moved on its own still decides the length, so no empty time is left behind.
+
+    // MARK: Markers and work area
+
+    func addMarker(at t: Double, name: String = "") {
+        editComp("Add Marker") { c in
+            guard !c.markers.contains(where: { abs($0.time - t) < c.frameDuration / 2 && $0.kind == .note }) else { return }
+            c.markers.append(Marker(time: t, name: name)); c.markers.sort { $0.time < $1.time }
+        }
+    }
+    func setWorkArea(start: Double? = nil, end: Double? = nil) {
+        editComp("Work Area") { c in
+            var a = start ?? c.workArea?.lowerBound ?? 0, b = end ?? c.workArea?.upperBound ?? c.duration
+            if let start, start >= b { b = c.duration; a = min(start, b - c.frameDuration) }
+            if let end, end <= a { a = 0; b = max(end, c.frameDuration) }
+            c.workArea = a <= 1e-6 && b >= c.duration - 1e-6 ? nil : a...b
+        }
+    }
+
     // MARK: Masks
 
     func addMask(_ shape: BezierPath?, name: String) {
         guard let l = primary else { return }
-        let r = LayerBounds.rect(of: l, in: evaluator, at: time, mediaFolder: mediaFolder)
         let path = shape ?? BezierPath(vertices: [], isClosed: false)
         var m = Mask(name: "\(name) \(l.masks.count + 1)", path: path)
         if !l.masks.isEmpty { m.mode = .add }
         editLayer(l.id, "Add Mask") { $0.masks.append(m) }
         pathTarget = .mask(m.id)
         tool = shape == nil ? .pen : .select
-        _ = r
     }
     func maskFrame() -> CGRect {
         guard let l = primary else { return .zero }
@@ -298,7 +315,6 @@ extension EditorModel {
         ])
         p.before = .hold; p.after = .hold
         e.params["completion"] = p
-        if e.params["seed"] == nil { return }
     }
 
     /// Adds a matching transition across the cut nearest to the playhead: the clip before leaves as the clip after arrives,

@@ -39,9 +39,15 @@ extension EffectCatalog {
             + [.choice("style", "Style", ["Bars", "Curve", "Segments"]), .int("bands", "Bands", 48, 4...160), .pct("gain", "Gain", 100, 0...600), .layer("source", "Audio Layer")],
            .custom { c in try levels(c, c.host.spectrum(at: c.compTime, bands: c.values.int("bands"), layer: c.instance.layerRefs["source"]).map { min(max($0 * c.f("gain") / 100, 0), 1.5) }, style: c.f("style")) }, fills: true),
         fx("waveform", "Audio Waveform", .generate, "Oscilloscope line of the sound itself.", ["music", "oscilloscope", "sound"], [
-            .choice("layout", "Layout", ["Line", "Circle", "Mirrored Circle"]), .point("start", "Start", 0.1, 0.5), .point("end", "End", 0.9, 0.5), .px("height", "Height", 200, 1...2000), .pct("width", "Line Width", 60, 2...600), .choice("side", "Flip", ["No", "Yes"]), .color("a", "Color", 0.4, 1, 0.75), .color("b", "Peak Color", 1, 1, 1), .px("radius", "Circle Radius", 200, 5...2000), .pct("round", "Roundness", 100), .pct("glow", "Glow", 40)] + placed()
+            .choice("layout", "Layout", ["Line", "Circle", "Mirrored Circle"]), .point("start", "Start", 0.1, 0.5), .point("end", "End", 0.9, 0.5), .px("height", "Height", 200, 1...2000), .pct("width", "Line Width", 60, 2...600), .choice("side", "Flip", ["No", "Yes"]), .color("a", "Color", 0.4, 1, 0.75), .color("b", "Peak Color", 1, 1, 1), .px("radius", "Circle Radius", 200, 5...2000), .pct("round", "Smoothing", 0), .pct("glow", "Glow", 40)] + placed()
             + [.int("samples", "Points", 200, 16...800), .pct("gain", "Gain", 100, 0...1000), .layer("source", "Audio Layer")],
-           .custom { c in try levels(c, c.host.waveform(at: c.compTime, count: c.values.int("samples"), layer: c.instance.layerRefs["source"]).map { $0 * c.f("gain") / 100 }, style: 1) }, fills: true),
+           .custom { c in
+               let raw = c.host.waveform(at: c.compTime, count: c.values.int("samples"), layer: c.instance.layerRefs["source"]), reach = Int((c.f("round") / 100 * 12).rounded()), gain = c.f("gain") / 100
+               return try levels(c, raw.indices.map { i in
+                   let near = raw[max(i - reach, 0)...min(i + reach, raw.count - 1)]
+                   return near.reduce(0, +) / Float(near.count) * gain
+               }, style: 1)
+           }, fills: true),
         fx("waves", "Radio Waves", .generate, "Rings, polygons or stars that travel outwards.", ["rings", "pulse", "sonar", "ripple"], [
             .int("sides", "Sides", 0, 0...12), .s("rate", "Waves per Second", 1.6, 0.05...20), .s("speed", "Expansion", 260, 0...4000, "px/s"), .s("life", "Lifespan", 2.4, 0.1...20, "s"), .px("width", "Width", 7, 0.5...200), .s("fadeIn", "Fade In", 0.1, 0...5, "s"), .s("fadeOut", "Fade Out", 1.2, 0...10, "s"), .angle("rotation", "Rotation"), .s("spin", "Spin", 0, -720...720, "°/s"), .point("center", "Center"), .color("color", "Color", 1, 1, 1), .pct("star", "Star Depth", 0)] + placed(), .kernel("fxRadioWaves"), fills: true),
         fx("beam", "Laser Beam", .generate, "Light beam that can travel from one point to another.", ["laser", "blaster", "line", "saber"], [

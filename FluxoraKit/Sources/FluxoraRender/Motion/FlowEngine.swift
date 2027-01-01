@@ -123,10 +123,31 @@ final class FlowEngine {
                     f = m
                 }
             }
-            flow = f
+            // The finest level keeps what it was given, which already includes the spread motion of the level before.
+            flow = level > 0 ? try spread(f, A, B, pass) : f
             try pass.flushIfNeeded()
         }
         return flow!
+    }
+
+    /// Carries motion from places with detail into plain areas around them, across any distance.
+    private func spread(_ flow: Surface, _ a: Surface, _ b: Surface, _ pass: Pass) throws -> Surface {
+        var steps = [try pass.surface(flow.width, flow.height)]
+        try run("flowWeigh", [a, b, flow], to: steps[0], pass: pass)
+        while let s = steps.last, max(s.width, s.height) > 2 {
+            let n = try pass.surface((s.width + 1) / 2, (s.height + 1) / 2)
+            try pass.dispatch("flowPull", [s.texture], to: n.texture)
+            steps.append(n)
+        }
+        var wide = steps.removeLast()
+        while let s = steps.popLast() {
+            let n = try pass.surface(s.width, s.height)
+            try pass.dispatch("flowPush", [s.texture, wide.texture], to: n.texture)
+            wide = n
+        }
+        let out = try pass.surface(flow.width, flow.height, .rg16Float)
+        try run("flowSettle", [a, b, flow, wide], to: out, pass: pass)
+        return out
     }
 
     // MARK: Building pictures
@@ -181,8 +202,8 @@ final class FlowEngine {
             if request.results?.first == nil { neuralProblem = "no result" }
             return request.results?.first?.pixelBuffer
         }
-        guard let f = measure(pa, pb), let g = measure(pb, pa) else { return nil }
-        let forward = try upload(f, sign: 1, pass), backward = try upload(g, sign: 1, pass)
+        guard let f = measure(pa, pb), let g = measure(pb, pa), let s = Self.direction(f, pa, pb), let r = Self.direction(g, pb, pa) else { return nil }
+        let forward = try upload(f, sign: s, pass), backward = try upload(g, sign: r, pass)
         guard smoothness > 1 else { return FlowPair(forward: forward, backward: backward) }
         // One edge aware pass lines the network's soft motion borders up with the outlines in the picture.
         func align(_ flow: Surface, _ x: Surface, _ y: Surface) throws -> Surface {
@@ -196,6 +217,34 @@ final class FlowEngine {
             return out
         }
         return FlowPair(forward: try align(forward, a, b), backward: try align(backward, b, a))
+    }
+
+    /// Checks a motion field against the pictures themselves: 1 when it points from the first to the second, -1 when it points back.
+    /// Nil when it explains neither, so a bad result is never used.
+    private static func direction(_ flow: CVPixelBuffer, _ a: CVPixelBuffer, _ b: CVPixelBuffer) -> Float? {
+        for x in [flow, a, b] { CVPixelBufferLockBaseAddress(x, .readOnly) }
+        defer { for x in [flow, a, b] { CVPixelBufferUnlockBaseAddress(x, .readOnly) } }
+        guard let f = CVPixelBufferGetBaseAddress(flow), let pa = CVPixelBufferGetBaseAddress(a), let pb = CVPixelBufferGetBaseAddress(b) else { return nil }
+        let w = CVPixelBufferGetWidth(a), h = CVPixelBufferGetHeight(a), fw = CVPixelBufferGetWidth(flow), fh = CVPixelBufferGetHeight(flow), fr = CVPixelBufferGetBytesPerRow(flow)
+        func light(_ base: UnsafeMutableRawPointer, _ row: Int, _ x: Int, _ y: Int) -> Float {
+            let p = (base + y * row + x * 4).assumingMemoryBound(to: UInt8.self)
+            return Float(p[0]) * 0.114 + Float(p[1]) * 0.587 + Float(p[2]) * 0.299
+        }
+        let ra = CVPixelBufferGetBytesPerRow(a), rb = CVPixelBufferGetBytesPerRow(b)
+        var with: Float = 0, against: Float = 0, still: Float = 0, count = 0
+        for j in 0..<90 { for i in 0..<160 {
+            let x = (i * 2 + 1) * w / 320, y = (j * 2 + 1) * h / 180, v = (f + (y * fh / h) * fr + (x * fw / w) * 8).assumingMemoryBound(to: Float.self)
+            let dx = Int((v[0] * Float(w) / Float(fw)).rounded()), dy = Int((v[1] * Float(h) / Float(fh)).rounded())
+            guard x + dx >= 0, x + dx < w, y + dy >= 0, y + dy < h, x - dx >= 0, x - dx < w, y - dy >= 0, y - dy < h else { continue }
+            let here = light(pa, ra, x, y)
+            with += min(abs(here - light(pb, rb, x + dx, y + dy)), 40); against += min(abs(here - light(pb, rb, x - dx, y - dy)), 40); still += min(abs(here - light(pb, rb, x, y)), 40)
+            count += 1
+        } }
+        guard count > 2000 else { return nil }
+        // Almost equal pictures say nothing about the direction, and then it hardly matters either.
+        if still / Float(count) < 0.4 { return 1 }
+        let best = min(with, against)
+        return best <= still * 1.02 ? (with <= against ? 1 : -1) : nil
     }
 
     /// Copies a picture into a pixel buffer that other frameworks can read. The caller waits for the GPU.

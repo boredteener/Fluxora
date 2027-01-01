@@ -18,6 +18,32 @@ public enum MediaError: LocalizedError {
     }
 }
 
+/// Turns times inside a file into times on its track. The two differ when frames are stored out of order, which most encoders do,
+/// and when a clip was trimmed without encoding it again, as Photos does.
+struct TrackClock {
+    /// Stretch of the file and where it plays.
+    private let parts: [(from: CMTimeRange, to: CMTimeRange)]
+
+    init(_ track: AVAssetTrack) throws {
+        let maps: [CMTimeMapping] = try waitFor { try await track.load(.segments).filter { !$0.isEmpty }.map(\.timeMapping) }
+        parts = maps.map { ($0.source, $0.target) }.filter { $0.0.duration.seconds > 0 }
+    }
+
+    /// Distance from file time to track time where playback starts.
+    var offset: CMTime { parts.first.map { $0.to.start - $0.from.start } ?? .zero }
+
+    /// When a frame that lasts from `a` to `b` inside the file is on screen. Empty for frames that were trimmed away.
+    func shown(_ a: Double, _ b: Double) -> [ClosedRange<Double>] {
+        guard !parts.isEmpty else { return [a...max(a, b)] }
+        return parts.compactMap { p in
+            let s = p.from.start.seconds, e = p.from.end.seconds, t = p.to.start.seconds, k = p.to.duration.seconds / p.from.duration.seconds
+            guard b > s + 1e-5, a < e - 1e-5 else { return nil }
+            let low = t + (max(a, s) - s) * k
+            return low...max(low, t + (min(b, e) - s) * k)
+        }
+    }
+}
+
 /// What a video file contains. Read once when it is imported and stored next to it.
 public struct VideoInfo: Codable, Sendable {
     /// Start of every frame in seconds, in order. Handles variable frame rate without drift.
@@ -44,17 +70,23 @@ public struct VideoInfo: Codable, Sendable {
         guard reader.canAdd(output) else { throw MediaError.unreadable(name) }
         reader.add(output)
         guard reader.startReading() else { throw MediaError.unreadable(name) }
-        var times: [Double] = [], end = 0.0
+        var inFile: [(Double, Double)] = []
         while let s = output.copyNextSampleBuffer() {
             let n = CMSampleBufferGetNumSamples(s)
             guard n > 0 else { continue }
             var infos = [CMSampleTimingInfo](repeating: CMSampleTimingInfo(), count: n), count = 0
             CMSampleBufferGetSampleTimingInfoArray(s, entryCount: n, arrayToFill: &infos, entriesNeededOut: &count)
             for i in infos.prefix(count) where i.presentationTimeStamp.isNumeric {
-                let t = i.presentationTimeStamp.seconds
-                times.append(t)
-                end = max(end, t + (i.duration.isNumeric ? i.duration.seconds : 0))
+                inFile.append((i.presentationTimeStamp.seconds, i.duration.isNumeric ? i.duration.seconds : 0))
             }
+        }
+        inFile.sort { $0.0 < $1.0 }
+        let clock = try TrackClock(track)
+        var times: [Double] = [], end = 0.0
+        for (i, f) in inFile.enumerated() {
+            // A frame stays on screen until the next one starts.
+            let next = i + 1 < inFile.count ? inFile[i + 1].0 : f.0 + max(f.1, rate > 0 ? 1 / Double(rate) : 1.0 / 30)
+            for s in clock.shown(f.0, max(next, f.0 + 1e-4)) { times.append(s.lowerBound); end = max(end, s.upperBound) }
         }
         times = Array(Set(times)).sorted().filter { $0 > -1e-4 }
         guard let first = times.first else { throw MediaError.unreadable(name) }

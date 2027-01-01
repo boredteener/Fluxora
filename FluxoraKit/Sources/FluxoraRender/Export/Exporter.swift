@@ -252,7 +252,7 @@ public final class Exporter: @unchecked Sendable {
     private func join(_ parts: [(url: URL, first: Int, count: Int)], _ comp: Composition, _ total: Int, _ mixer: AudioMixer?) throws {
         let writer = try AVAssetWriter(outputURL: output, fileType: settings.container.fileType), fps = settings.rate(for: comp)
         writer.shouldOptimizeForNetworkUse = true
-        var video: AVAssetWriterInput?, sound: SoundFeed?
+        var video: AVAssetWriterInput?, sound: SoundFeed?, decoded = CMTime.negativeInfinity
         for part in parts {
             let asset = AVURLAsset(url: part.url), track = try waitFor { try await asset.loadTracks(withMediaType: .video) }.first
             guard let track else { throw ExportError.writing("A finished piece could not be read.") }
@@ -273,7 +273,7 @@ public final class Exporter: @unchecked Sendable {
                 writer.startSession(atSourceTime: .zero)
             }
             let patience = Patience(writer)
-            let reader = try AVAssetReader(asset: asset), out = AVAssetReaderTrackOutput(track: track, outputSettings: nil), shift = Self.stamp(part.first, fps)
+            let reader = try AVAssetReader(asset: asset), out = AVAssetReaderTrackOutput(track: track, outputSettings: nil), shift = Self.stamp(part.first, fps) + (try TrackClock(track)).offset
             reader.add(out)
             guard reader.startReading() else { throw reader.error ?? ExportError.writing("A finished piece could not be read.") }
             while let s = out.copyNextSampleBuffer() {
@@ -289,7 +289,10 @@ public final class Exporter: @unchecked Sendable {
                 CMSampleBufferGetSampleTimingInfoArray(s, entryCount: n, arrayToFill: &times, entriesNeededOut: &n)
                 for k in times.indices {
                     times[k].presentationTimeStamp = times[k].presentationTimeStamp + shift
-                    if times[k].decodeTimeStamp.isValid { times[k].decodeTimeStamp = times[k].decodeTimeStamp + shift }
+                    guard times[k].decodeTimeStamp.isNumeric else { continue }
+                    // Decoding order has to move forwards across the seam too.
+                    times[k].decodeTimeStamp = CMTimeMaximum(times[k].decodeTimeStamp + shift, decoded.isNumeric ? decoded + CMTime(value: 1, timescale: 90000) : times[k].decodeTimeStamp + shift)
+                    decoded = times[k].decodeTimeStamp
                 }
                 var moved: CMSampleBuffer?
                 CMSampleBufferCreateCopyWithNewTiming(allocator: nil, sampleBuffer: s, sampleTimingEntryCount: n, sampleTimingArray: &times, sampleBufferOut: &moved)

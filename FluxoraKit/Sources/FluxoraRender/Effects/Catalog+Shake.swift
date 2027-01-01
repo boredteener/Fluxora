@@ -67,8 +67,13 @@ private let shakeTail: [ParamSpec] = [
     .pct("blur", "Motion Blur", 50, 0...300), .choice("edges", "Edges", ["Transparent", "Mirror", "Repeat Pixels", "Wrap"], 1),
 ]
 
+/// For movement that comes to rest by itself.
+private let restTail = Array(shakeTail.suffix(2))
+/// For movement in steps, which has nothing to blur.
+private let stepTail = shakeTail.filter { $0.id != "blur" }
+
 private func plan(_ c: FXContext, pivot: SIMD2<Double> = [0.5, 0.5], _ f: @escaping (Double, FXValues) -> WarpSample) -> MotionPlan {
-    MotionPlan(sample: { t in f(t, c.valuesAt(t)) }, shutter: c.values.d("blur") / 100, edges: EdgeFill(rawValue: c.values.int("edges")) ?? .mirror, pivot: pivot)
+    MotionPlan(sample: { t in f(t, c.valuesAt(t)) }, shutter: c.values.spec.params.contains { $0.id == "blur" } ? c.values.d("blur") / 100 : 0, edges: EdgeFill(rawValue: c.values.int("edges")) ?? .mirror, pivot: pivot)
 }
 
 extension EffectCatalog {
@@ -161,7 +166,7 @@ extension EffectCatalog {
            } }),
 
         fx("drop", "Drop Bounce", .shake, "Falls into place and bounces under gravity.", ["fall", "land"], [
-            .pct("height", "Drop Height", 60, -300...300), .s("fall", "Fall Time", 0.35, 0.05...3, "s"), .int("bounces", "Bounces", 3, 0...8), .pct("energy", "Bounciness", 45, 0...95), .pct("squash", "Squash", 12), .s("tilt", "Tilt", 0, -45...45, "°")] + shakeTail,
+            .pct("height", "Drop Height", 60, -300...300), .s("fall", "Fall Time", 0.35, 0.05...3, "s"), .int("bounces", "Bounces", 3, 0...8), .pct("energy", "Bounciness", 45, 0...95), .pct("squash", "Squash", 12), .s("tilt", "Tilt", 0, -45...45, "°")] + restTail,
            .motion { c in plan(c, pivot: [0.5, 1]) { t, v in
                var x = max(c.sinceIn + (t - c.time), 0); let f = v.d("fall"), e = v.d("energy") / 100
                var h = 0.0, hit = 0.0, turn = 1.0
@@ -181,11 +186,11 @@ extension EffectCatalog {
            } }),
 
         fx("stopmotion", "Stop Motion Jitter", .shake, "Holds a slightly wrong placement for a few frames, like hand moved artwork.", ["paper", "handmade", "wiggle hold"], [
-            .int("hold", "Hold Frames", 3, 1...60), .px("position", "Position", 6, 0...300), .s("rotation", "Rotation", 0.8, 0...90, "°"), .pct("scale", "Scale", 1), .seed()] + shakeTail,
-           .motion { c in let hold = c.values.d("hold"), n = (c.time * c.fps / hold + 1e-4).rounded(.down); var p = plan(c) { t, v in
+            .int("hold", "Hold Frames", 3, 1...60), .px("position", "Position", 6, 0...300), .s("rotation", "Rotation", 0.8, 0...90, "°"), .pct("scale", "Scale", 1), .seed()] + stepTail,
+           .motion { c in let hold = c.values.d("hold"), n = (c.time * c.fps / hold + 1e-4).rounded(.down); return plan(c) { t, v in
                let s = v.d("seed") * 1.7, k = c.envelope(t, v)
                return WarpSample(offset: SIMD2(steppedRandom(n, s), steppedRandom(n, s + 1)) * v.d("position") * k / c.layerSize, scale: SIMD2(repeating: 1 + steppedRandom(n, s + 2) * v.d("scale") / 100 * k), rotation: steppedRandom(n, s + 3) * v.d("rotation") * k)
-           }; p.shutter = 0; return p }),
+           } }),
 
         fx("channels", "RGB Shake", .shake, "Red, green and blue each shake on their own.", ["chromatic", "color shake"], [
             .px("amount", "Amount", 26, 0...500), .s("frequency", "Frequency", 9, 0.1...40, "/s"), .pct("together", "Move Together", 0), .s("rotation", "Rotation", 0.6, 0...45, "°"), .seed()] + shakeTail,
@@ -203,7 +208,7 @@ extension EffectCatalog {
            }),
 
         fx("spring", "Spring", .shake, "Starts out of place and springs into position.", ["elastic", "overshoot", "pop"], [
-            .pct("x", "Offset X", 0, -200...200), .pct("y", "Offset Y", 25, -200...200), .pct("scale", "Start Scale", 100, 0...400), .s("rotation", "Start Rotation", 0, -360...360, "°"), .s("frequency", "Stiffness", 2.6, 0.2...15, "/s"), .pct("damping", "Damping", 30, 2...100), .s("delay", "Delay", 0, 0...10, "s"), .s("length", "Come to Rest After", 2, 0.1...20, "s"), .point("pivot", "Pivot")] + shakeTail,
+            .pct("x", "Offset X", 0, -200...200), .pct("y", "Offset Y", 25, -200...200), .pct("scale", "Start Scale", 100, 0...400), .s("rotation", "Start Rotation", 0, -360...360, "°"), .s("frequency", "Stiffness", 2.6, 0.2...15, "/s"), .pct("damping", "Damping", 30, 2...100), .s("delay", "Delay", 0, 0...10, "s"), .s("length", "Come to Rest After", 2, 0.1...20, "s"), .point("pivot", "Pivot")] + restTail,
            .motion { c in plan(c, pivot: SIMD2<Double>(c.values.point("pivot"))) { t, v in
                let x = max(c.sinceIn + (t - c.time) - v.d("delay"), 0), w = v.d("frequency") * 2 * .pi, z = min(v.d("damping") / 100, 0.999), wd = w * (1 - z * z).squareRoot(), u = max(0, 1 - x / v.d("length"))
                let k = exp(-z * w * x) * (cos(wd * x) + z * w / wd * sin(wd * x)) * u * u * (3 - 2 * u)
