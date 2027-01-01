@@ -41,7 +41,34 @@ enum Triangulator {
             let owners = outers.indices.filter { contains(outers[$0], (h.points[0] + h.points[1]) / 2) }
             if let o = owners.min(by: { area(outers[$0]) < area(outers[$1]) }) { holes[o].append(h.points) }
         }
-        for (i, o) in outers.enumerated() { clip(join(o, holes[i]), into: &out) }
+        for (i, o) in outers.enumerated() {
+            var part: [Vec2] = []
+            clip(join(o, holes[i]), into: &part)
+            var covered = 0.0
+            for t in stride(from: 0, to: part.count - 2, by: 3) { covered += abs(area([part[t], part[t + 1], part[t + 2]])) }
+            let wanted = holes[i].reduce(abs(area(o))) { $0 - abs(area($1)) }
+            // Outlines that touch or cross themselves cannot be cut corner by corner, so they are sliced instead.
+            out += abs(covered - wanted) > wanted * 0.002 ? slices([o] + holes[i]) : part
+        }
+        return out
+    }
+
+    /// Cuts any outline into flat strips between neighbouring corner heights. Slower and with more triangles, but it cannot fail.
+    static func slices(_ rings: [[Vec2]]) -> [Vec2] {
+        var edges: [(a: Vec2, b: Vec2)] = []
+        for r in rings { for i in r.indices { let a = r[i], b = r[(i + 1) % r.count]; if a.y != b.y { edges.append(a.y < b.y ? (a, b) : (b, a)) } } }
+        var out: [Vec2] = []
+        let levels = Set(edges.flatMap { [$0.a.y, $0.b.y] }).sorted()
+        func x(_ e: (a: Vec2, b: Vec2), _ y: Double) -> Double { e.a.x + (e.b.x - e.a.x) * (y - e.a.y) / (e.b.y - e.a.y) }
+        for (low, high) in zip(levels, levels.dropFirst()) where high - low > 1e-9 {
+            let middle = (low + high) / 2
+            let across = edges.filter { $0.a.y < middle && $0.b.y > middle }.sorted { x($0, middle) < x($1, middle) }
+            for k in stride(from: 0, to: across.count - 1, by: 2) {
+                let l = across[k], r = across[k + 1]
+                let p0 = Vec2(x(l, low), low), p1 = Vec2(x(r, low), low), p2 = Vec2(x(r, high), high), p3 = Vec2(x(l, high), high)
+                out += [p0, p1, p2, p0, p2, p3]
+            }
+        }
         return out
     }
 
@@ -254,7 +281,7 @@ extension Renderer {
                              normalMatrix: simd_float3x3(columns: (SIMD3<Float>(normal.columns.0), SIMD3<Float>(normal.columns.1), SIMD3<Float>(normal.columns.2))),
                              eye: SIMD4(SIMD3<Float>(place.eye), Float(lights.count)), frontColor: SIMD4<Float>(SIMD4<Double>(front)), sideColor: SIMD4<Float>(SIMD4<Double>(side)),
                              surface: SIMD4(Float(c.frontMaterial.rawValue), Float(c.sideMaterial.rawValue), Float(k.s(c.roughness)), Float(k.s(c.reflection))),
-                             extra: SIMD4(Float(k.s(c.environmentRotation) * .pi / 180), 1, environment == nil ? 0 : 1, Float(k.time)))
+                             extra: SIMD4(Float(k.s(c.environmentRotation) * .pi / 180), 1, environment == nil ? 0 : 1, Float(1 / max(mesh.high.y - mesh.low.y, 1))))
         let (color, depth) = try multisampled(s.width, s.height), out = try pass.surface(s.width, s.height)
         let pipeline = try gpu.renderPipeline(vertex: "meshVertex", fragment: "meshFragment", blend: .over, depth: true, samples: 4)
         pass.render(to: color, clear: .zero, depth: depth, resolve: out.texture) { e in

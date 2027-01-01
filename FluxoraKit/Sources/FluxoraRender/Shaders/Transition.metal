@@ -135,7 +135,7 @@ FX(fxSwirlOut) { float d = DONE; float2 c = pointParam(p, 3, u), v = AT - c; flo
 
 // completion, scale px, softness, seed, edge darkness, origin
 FX(fxInkBleed) {
-    float2 at = AT; float n = fbm(float3(at / p[1], p[3] * 3), 5) * 0.5 + 0.5, r = length(at - pointParam(p, 5, u)) / length(u.layerSize), x = r * 0.8 + n * 0.55, f = max(p[2] / 100 * 0.4, 0.01), e = DONE * (1.4 + f) - f * 0.5; float k = saturate((x - e) / f); float4 c = src.sample(sClamp, TEXEL);
+    float2 at = AT; float n = fbm(float3(at / p[1], p[3] * 3), 5) * 0.5 + 0.5, r = length(at - pointParam(p, 5, u)) / length(max(float2(p[5], p[6]), 1 - float2(p[5], p[6])) * u.layerSize), x = saturate(r * 0.6 + n * 0.4), f = max(p[2] / 100 * 0.4, 0.01), e = DONE * (1 + f) - f; float k = saturate((x - e) / f); float4 c = src.sample(sClamp, TEXEL);
     c.rgb *= 1 - exp(-pow((x - e) / (f + 0.03), 2.0)) * p[4] / 100 * 0.8 * step(0.001, DONE); dst.write(c * k, gid);
 }
 

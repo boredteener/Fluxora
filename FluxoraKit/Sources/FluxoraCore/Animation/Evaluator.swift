@@ -197,7 +197,10 @@ public final class Evaluator {
     public func lights(at t: Double) -> [LightState] {
         comp.layers.compactMap { layer in
             guard layer.isVisible, layer.isActive(at: t), case .light(let l) = layer.content else { return nil }
-            let m = worldMatrix(layer, at: t).columns.3
+            // Lights always live in 3D, whatever the layer's own switch says.
+            var placed = layer
+            placed.is3D = true
+            let m = worldMatrix(placed, at: t).columns.3
             let p = SIMD3(m.x, m.y, m.z), q = value(l.pointOfInterest, layer, at: t), c = value(l.color, layer, at: t)
             let d = SIMD3(q[0], q[1], q.count > 2 ? q[2] : 0) - p
             return LightState(kind: l.kind, position: p, direction: simd_length(d) > 1e-6 ? simd_normalize(d) : [0, 0, 1],

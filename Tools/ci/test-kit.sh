@@ -11,7 +11,8 @@ for s in "$@"; do ONLY+=("-only-testing:$s"); done
 cd FluxoraKit
 START=$(date +%s)
 xcodebuild test -scheme FluxoraKit-Package -destination 'platform=macOS,arch=arm64' \
-  -derivedDataPath ../build/dd "${ONLY[@]}" -parallel-testing-enabled NO \
+  -derivedDataPath ../build/dd "${ONLY[@]}" -parallel-testing-enabled NO -configuration Release ENABLE_TESTABILITY=YES \
+  -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -maximum-test-execution-time-allowance 600 \
   CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > ../out/full.log 2>&1
 STATUS=$?
 cd ..

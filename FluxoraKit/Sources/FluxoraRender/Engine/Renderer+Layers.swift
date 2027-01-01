@@ -160,6 +160,7 @@ extension Renderer {
         if mode == .nearest { out = try picture(i) } else if mode == .blend { out = try pass.fx("fxMix", first, aux: second, [Float(t)]) }
         if mode == .systemML, blur <= 1, t > 0.02, t < 0.98, let made = try systemInterpolation(key: key, first, second, t: t) { return made }
         let pair = try flow.pair(key: key, first, second, quality: quality, smoothness: r.flow.smoothness, neural: mode == .neuralFlow && settings.flowQuality != 0, pass: pass)
+        if mode == .neuralFlow, flow.neuralProblem != nil { note(problem: "FlowMotion Neural is not available on this device, so FlowMotion is used instead.") }
         if mode != .nearest, mode != .blend, t > 0.02, t < 0.98 {
             var masks: (Surface, Surface)?
             if r.flow.prioritizesSubject, let x = try subjectMask(first, kind: 0, quality: settings.isFinal ? 1 : 0, key: key + "|a", pass: pass), let y = try subjectMask(second, kind: 0, quality: settings.isFinal ? 1 : 0, key: key + "|b", pass: pass) { masks = (x, y) }

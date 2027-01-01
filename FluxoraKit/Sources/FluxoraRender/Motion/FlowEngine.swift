@@ -36,6 +36,8 @@ final class FlowEngine {
 
     private let gpu: GPU
     private var pairs: [(key: String, pair: FlowPair)] = []
+    /// Why the neural network could not be used, if it was asked for.
+    private(set) var neuralProblem: String?
 
     init(_ gpu: GPU) { self.gpu = gpu }
 
@@ -106,10 +108,19 @@ final class FlowEngine {
                 try run("flowRefine", [A, B, f], to: r, [q.radius, 0.00002 + 0.0002 * smooth, 0, 0], pass: pass)
                 f = r
                 let last = i == q.solves - 1
-                for step in last ? [Float(1), 2] + (smooth > 0.6 ? [4] : []) : [1] {
+                // Coarse levels are tiny, so motion can travel right across plain areas there at almost no cost.
+                let wide: [Float] = level >= a.count - 2 ? [4, 2, 1, 4, 2, 1] : level >= a.count - 4 ? [4, 2, 1] : [2, 1]
+                for step in last ? (smooth < 0.02 ? [Float(1)] : wide) : [Float(1)] {
                     let s = try next()
                     try run("flowSmooth", [A, B, f], to: s, [step, 0.03 + 0.12 * smooth, smooth < 0.02 ? 0.4 : 1, 0], pass: pass)
                     f = s
+                }
+            }
+            if level < 2, smooth >= 0.02 {
+                for step in level == 0 ? [Float(3), 1] : [Float(2)] {
+                    let m = try next()
+                    try run("flowMedian", [A, B, f], to: m, [step, 0.05, 0, 0], pass: pass)
+                    f = m
                 }
             }
             flow = f
@@ -140,10 +151,15 @@ final class FlowEngine {
             try run("flowFill", [m], to: n, [step, 0, 0, 0], pass: pass)
             m = n
         }
-        let tidy = try pass.surface(w, h)
-        try run("flowTidy", [m], to: tidy, pass: pass)
+        for step in [Float(1), 2, 1] {
+            let n = try pass.surface(w, h)
+            try run("flowTidy", [m], to: n, [step, 0, 0, 0], pass: pass)
+            m = n
+        }
+        let trust = try pass.surface(w, h)
+        try run("flowTrust", [m, pair.forward, pair.backward], to: trust, [Float(t), 0, 0, 0], pass: pass)
         let out = try pass.surface(like: a)
-        try run("flowSynthesize", [a, b, tidy, pair.forward, pair.backward], to: out, [Float(t), Float(min(max(artifactReduction / 100, 0), 1)), Float(w), Float(h)], pass: pass)
+        try run("flowSynthesize", [a, b, m, trust], to: out, [Float(t), Float(min(max(artifactReduction / 100, 0), 1)), 0, 0], pass: pass)
         try pass.flushIfNeeded()
         return out
     }
@@ -161,7 +177,8 @@ final class FlowEngine {
             let request = VNGenerateOpticalFlowRequest(targetedCVPixelBuffer: to, options: [:])
             request.computationAccuracy = level
             request.outputPixelFormat = kCVPixelFormatType_TwoComponent32Float
-            do { try VNImageRequestHandler(cvPixelBuffer: from, options: [:]).perform([request]) } catch { return nil }
+            do { try VNImageRequestHandler(cvPixelBuffer: from, options: [:]).perform([request]) } catch { neuralProblem = error.localizedDescription; return nil }
+            if request.results?.first == nil { neuralProblem = "no result" }
             return request.results?.first?.pixelBuffer
         }
         guard let f = measure(pa, pb), let g = measure(pb, pa) else { return nil }

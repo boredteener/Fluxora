@@ -195,6 +195,7 @@ public final class Exporter: @unchecked Sendable {
         writer.startSession(atSourceTime: .zero)
         var finished = false
         defer { if !finished { writer.cancelWriting() } }
+        let patience = Patience(writer)
 
         var i = first, shown = Date.distantPast
         while i < total {
@@ -202,9 +203,9 @@ public final class Exporter: @unchecked Sendable {
             if wantsPause { break }
             try autoreleasepool {
                 // Both tracks have to advance together, or the writer waits for the one that lags behind.
+                patience.start()
                 while !video.isReadyForMoreMediaData {
-                    guard writer.status == .writing else { throw writer.error ?? ExportError.writing("The encoder stopped.") }
-                    if try sound?.feed(upTo: .max) != true { Thread.sleep(forTimeInterval: 0.002) }
+                    if try sound?.feed(upTo: .max) == true { patience.start() } else { try check(); try patience.wait("pictures") }
                 }
                 guard let pool = adaptor.pixelBufferPool else { throw writer.error ?? ExportError.writing("The encoder isn't ready.") }
                 var b: CVPixelBuffer?
@@ -231,7 +232,7 @@ public final class Exporter: @unchecked Sendable {
     private static func close(_ writer: AVAssetWriter) throws {
         let done = DispatchSemaphore(value: 0)
         writer.finishWriting { done.signal() }
-        done.wait()
+        guard done.wait(timeout: .now() + 300) == .success else { writer.cancelWriting(); throw ExportError.writing("The file could not be completed in time.") }
         guard writer.status == .completed else { throw writer.error ?? ExportError.writing("The file could not be completed.") }
     }
 
@@ -271,15 +272,16 @@ public final class Exporter: @unchecked Sendable {
                 guard writer.startWriting() else { throw writer.error ?? ExportError.writing("The file could not be opened.") }
                 writer.startSession(atSourceTime: .zero)
             }
+            let patience = Patience(writer)
             let reader = try AVAssetReader(asset: asset), out = AVAssetReaderTrackOutput(track: track, outputSettings: nil), shift = Self.stamp(part.first, fps)
             reader.add(out)
             guard reader.startReading() else { throw reader.error ?? ExportError.writing("A finished piece could not be read.") }
             while let s = out.copyNextSampleBuffer() {
                 try check()
                 guard CMSampleBufferGetNumSamples(s) > 0 else { continue }
+                patience.start()
                 while !video!.isReadyForMoreMediaData {
-                    guard writer.status == .writing else { throw writer.error ?? ExportError.writing("The pieces could not be joined.") }
-                    if try sound?.feed(upTo: .max) != true { Thread.sleep(forTimeInterval: 0.002) }
+                    if try sound?.feed(upTo: .max) == true { patience.start() } else { try check(); try patience.wait("joined pictures") }
                 }
                 var n = 0
                 CMSampleBufferGetSampleTimingInfoArray(s, entryCount: 0, arrayToFill: nil, entriesNeededOut: &n)
@@ -313,6 +315,19 @@ public final class Exporter: @unchecked Sendable {
         return small.withUnsafeMutableBytes { p in
             CGContext(data: p.baseAddress, width: tw, height: th, bitsPerComponent: 8, bytesPerRow: tw * 4, space: sRGB, bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)?.makeImage()
         }
+    }
+}
+
+/// Waits for the encoder in small steps, and gives up with a reason instead of waiting forever.
+private final class Patience {
+    private let writer: AVAssetWriter
+    private var since = ProcessInfo.processInfo.systemUptime
+    init(_ w: AVAssetWriter) { writer = w }
+    func start() { since = ProcessInfo.processInfo.systemUptime }
+    func wait(_ what: String) throws {
+        guard writer.status == .writing else { throw writer.error ?? ExportError.writing("The encoder stopped.") }
+        guard ProcessInfo.processInfo.systemUptime - since < 45 else { throw ExportError.writing("The encoder stopped taking \(what).") }
+        Thread.sleep(forTimeInterval: 0.002)
     }
 }
 
@@ -350,17 +365,18 @@ private final class SoundFeed {
                                                              presentationTimeStamp: CMTime(value: CMTimeValue(next - start), timescale: CMTimeScale(AudioFormat.rate)), packetDescriptions: nil, sampleBufferOut: &sample)
         guard let sample, input.append(sample) else { throw ExportError.writing("The sound could not be encoded.") }
         next += n
+        // The writer holds pictures back for as long as it expects more sound, so it has to be told at once.
+        if next >= end { close() }
         return true
     }
 
     func finish(_ writer: AVAssetWriter) throws {
-        while next < end {
-            if try feed(upTo: .max) { continue }
-            guard writer.status == .writing else { throw writer.error ?? ExportError.writing("The sound could not be encoded.") }
-            Thread.sleep(forTimeInterval: 0.002)
-        }
-        if !isDone { isDone = true; input.markAsFinished() }
+        let patience = Patience(writer)
+        while !isDone, next < end { if try feed(upTo: .max) { patience.start() } else { try patience.wait("sound") } }
+        close()
     }
+
+    private func close() { if !isDone { isDone = true; input.markAsFinished() } }
 }
 
 extension Renderer {

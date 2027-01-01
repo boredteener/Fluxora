@@ -93,8 +93,12 @@ kernel void flowRefine(texture2d<float, access::sample> A [[texture(0)]], textur
     dst.write(float4(f + d * t, 0, 0), gid);
 }
 
+/// How much detail a spot has. Motion measured on detail is certain, motion measured on a plain surface is a guess.
+static float detail(float2 slope) { return saturate(length(slope) * 24); }
+
 /// Edge aware smoothing. Motion spreads across similar colors and stops at outlines. Places where the two pictures
-/// do not match are replaced by their neighbours instead of spreading. p: step, colour range, strength.
+/// do not match are replaced by their neighbours, and plain surfaces such as sky follow the detail around them.
+/// p: step, colour range, strength.
 kernel void flowSmooth(texture2d<float, access::sample> A [[texture(0)]], texture2d<float, access::sample> B [[texture(1)]],
                        texture2d<float, access::sample> flow [[texture(2)]], texture2d<float, access::write> dst [[texture(3)]],
                        constant FlowUniforms &u [[buffer(0)]], uint2 gid [[thread_position_in_grid]]) {
@@ -104,11 +108,37 @@ kernel void flowSmooth(texture2d<float, access::sample> A [[texture(0)]], textur
         float2 q = uv + float2(x, y) * t * u.p.x;
         if (any(q < 0) || any(q > 1)) continue;
         float2 f = flow.sample(sPoint, q).rg;
-        float a = A.sample(sClamp, q).r, dl = a - here, e = a - B.sample(sClamp, q + f).r;
-        float w = exp(-float(x * x + y * y) * 0.3 - dl * dl * range) / (1 + e * e * 400);
+        float3 a = A.sample(sClamp, q).rgb;
+        float dl = a.x - here, e = a.x - B.sample(sClamp, q + f).r;
+        float w = exp(-float(x * x + y * y) * 0.3 - dl * dl * range) / (1 + e * e * 400) * (0.02 + detail(a.yz));
         sum += f * w; total += w;
     }
     dst.write(float4(mix(own, sum / max(total, 1e-6), u.p.z), 0, 0), gid);
+}
+
+/// Weighted median over a wide window: every vector votes, weighted by how much its pixel belongs to the same surface.
+/// Unlike an average it never invents a motion between two objects, so outlines come out clean. p: step, colour range.
+kernel void flowMedian(texture2d<float, access::sample> A [[texture(0)]], texture2d<float, access::sample> B [[texture(1)]],
+                       texture2d<float, access::sample> flow [[texture(2)]], texture2d<float, access::write> dst [[texture(3)]],
+                       constant FlowUniforms &u [[buffer(0)]], uint2 gid [[thread_position_in_grid]]) {
+    float2 t = 1 / u.size, uv = (float2(gid) + 0.5) * t, v[25]; float w[25];
+    float here = A.sample(sClamp, uv).r, range = 1 / max(u.p.y * u.p.y, 1e-6);
+    int n = 0;
+    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+        float2 q = clamp(uv + float2(x, y) * t * u.p.x, t * 0.5, 1 - t * 0.5), f = flow.sample(sPoint, q).rg;
+        float3 a = A.sample(sClamp, q).rgb;
+        float dl = a.x - here, e = a.x - B.sample(sClamp, q + f).r;
+        v[n] = f * u.size;
+        w[n++] = exp(-float(x * x + y * y) * 0.08 - dl * dl * range) / (1 + e * e * 600) * (0.06 + detail(a.yz));
+    }
+    int best = 12; float low = 1e20;
+    for (int i = 0; i < 25; i++) {
+        float s = 0;
+        for (int j = 0; j < 25; j++) s += w[j] * length(v[i] - v[j]);
+        if (i == 12) s *= 0.97;
+        if (s < low) { low = s; best = i; }
+    }
+    dst.write(float4(v[best] * t, 0, 0), gid);
 }
 
 /// Reads a motion field in pixels, as Vision delivers it. p: sign and scale to texture coordinates.
@@ -173,11 +203,11 @@ kernel void flowFill(texture2d<float, access::read> src [[texture(0)]], texture2
     dst.write(total > 0 ? float4(sum.xy / total, sum.z / total * 0.6, 1) : float4(0), gid);
 }
 
-/// Vector median: keeps the neighbour that agrees best with the others, which removes stray vectors but keeps outlines.
+/// Vector median: keeps the neighbour that agrees best with the others, which removes stray vectors but keeps outlines. p: step.
 kernel void flowTidy(texture2d<float, access::read> src [[texture(0)]], texture2d<float, access::write> dst [[texture(1)]],
                      constant FlowUniforms &u [[buffer(0)]], uint2 gid [[thread_position_in_grid]]) {
     int2 limit = int2(u.size) - 1; float4 n[9]; int k = 0;
-    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) n[k++] = src.read(uint2(clamp(int2(gid) + int2(x, y), int2(0), limit)));
+    for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) n[k++] = src.read(uint2(clamp(int2(gid) + int2(x, y) * int(u.p.x), int2(0), limit)));
     int best = 4; float low = 1e9;
     for (int i = 0; i < 9; i++) { float s = 0; for (int j = 0; j < 9; j++) s += length((n[i].xy - n[j].xy) * u.size); if (i == 4) s *= 0.9; if (s < low) { low = s; best = i; } }
     dst.write(float4(n[best].xy, n[4].z, 1), gid);
@@ -194,22 +224,36 @@ static float4 sampleSharp(texture2d<float, access::sample> s, float2 uv) {
     return max(c / total, 0.0);
 }
 
-/// Builds the picture at time t. p: t, artifact reduction, flow width, flow height.
+/// How far each picture can be trusted at time t: x and y for the pixel itself, z for the best spot close by.
+/// A thin line of doubt along an outline is normal and must not trigger the fallback; a whole area of it should. p: t.
+kernel void flowTrust(texture2d<float, access::sample> motion [[texture(0)]], texture2d<float, access::sample> ab [[texture(1)]], texture2d<float, access::sample> ba [[texture(2)]],
+                      texture2d<float, access::write> dst [[texture(3)]], constant FlowUniforms &u [[buffer(0)]], uint2 gid [[thread_position_in_grid]]) {
+    float2 k = 1 / u.size, uv = (float2(gid) + 0.5) * k, sum = 0; float t = u.p.x, best = 0;
+    for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+        float2 q = uv + float2(x, y) * k * 2, m = motion.sample(sPoint, q).xy;
+        float2 da = (ab.sample(sClamp, q - m * t).rg - m) * u.size, db = (ba.sample(sClamp, q + m * (1 - t)).rg + m) * u.size;
+        float2 v = float2(exp(-dot(da, da) * 0.12), exp(-dot(db, db) * 0.12));
+        best = max(best, max(v.x, v.y));
+        if (abs(x) < 2 && abs(y) < 2) sum += v * (x == 0 && y == 0 ? 4.0 : x == 0 || y == 0 ? 2.0 : 1.0);
+    }
+    dst.write(float4(sum / 16, best, 1), gid);
+}
+
+/// Builds the picture at time t. p: t, artifact reduction.
 kernel void flowSynthesize(texture2d<float, access::sample> a [[texture(0)]], texture2d<float, access::sample> b [[texture(1)]], texture2d<float, access::sample> motion [[texture(2)]],
-                           texture2d<float, access::sample> ab [[texture(3)]], texture2d<float, access::sample> ba [[texture(4)]], texture2d<float, access::write> dst [[texture(5)]],
+                           texture2d<float, access::sample> trust [[texture(3)]], texture2d<float, access::write> dst [[texture(4)]],
                            constant FlowUniforms &u [[buffer(0)]], uint2 gid [[thread_position_in_grid]]) {
-    float2 uv = (float2(gid) + 0.5) / u.size, fs = u.p.zw; float t = u.p.x;
+    float2 uv = (float2(gid) + 0.5) / u.size; float t = u.p.x;
     float4 m = motion.sample(sClamp, uv);
     float2 ua = uv - m.xy * t, ub = uv + m.xy * (1 - t);
     // A picture is trusted here if its own motion agrees that this pixel came from there.
-    float2 da = (ab.sample(sClamp, ua).rg - m.xy) * fs, db = (ba.sample(sClamp, ub).rg + m.xy) * fs;
-    float va = exp(-dot(da, da) * 0.12), vb = exp(-dot(db, db) * 0.12);
+    float3 v = trust.sample(sClamp, uv).rgb; float va = v.x, vb = v.y;
     float2 px = 2 / u.size, ia = smoothstep(-px, px, min(ua, 1 - ua)), ib = smoothstep(-px, px, min(ub, 1 - ub));
     va *= ia.x * ia.y; vb *= ib.x * ib.y;
     float wa = (1 - t) * (va + 0.002), wb = t * (vb + 0.002);
     float4 ca = sampleSharp(a, ua), cb = sampleSharp(b, ub), c = (ca * wa + cb * wb) / (wa + wb);
     // Where neither picture is trusted, or both are but they still differ, a plain dissolve hides the mistake.
-    float differ = smoothstep(0.12, 0.45, length(ca.rgb - cb.rgb)) * min(va, vb), doubt = saturate(1 - max(va, vb) * 1.3);
+    float differ = smoothstep(0.12, 0.45, length(ca.rgb - cb.rgb)) * min(va, vb), doubt = saturate(1 - v.z * 1.6);
     float r = smooth01(saturate(doubt + differ * 0.6)) * u.p.y;
     if (r > 0.003) c = mix(c, mix(a.sample(sClamp, uv), b.sample(sClamp, uv), t), r);
     dst.write(c, gid);

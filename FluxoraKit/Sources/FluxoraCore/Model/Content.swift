@@ -325,16 +325,28 @@ public struct ParticleContent: Codable, Hashable, Sendable {
 public extension ParticleContent {
     /// Starting points with physically different behaviour, all fully editable afterwards.
     static let presets: [(name: String, content: ParticleContent)] = [
-        ("Dust", make { $0.sprite = .softGlow; $0.rate = p(40); $0.life = p(6); $0.size = p(7); $0.speed = p(12); $0.turbulence = p(60); $0.opacity = p(55); $0.emitterSize = Property([1200, 1200, 800]) }),
+        ("Dust", make { $0.sprite = .softGlow; $0.rate = p(55); $0.life = p(6); $0.size = p(22); $0.sizeRandom = p(75); $0.speed = p(12); $0.turbulence = p(60); $0.opacity = p(75); $0.emitterSize = Property([1200, 1200, 800]) }),
         ("Snow", make { $0.sprite = .snowflake; $0.emitter = .line; $0.rate = p(160); $0.life = p(8); $0.preRoll = p(8); $0.size = p(16); $0.speed = p(20); $0.gravity = Property([0, 34, 0]); $0.turbulence = p(70); $0.turbulenceScale = p(320); $0.spin = p(40); $0.emitterPosition = Property([0, -1000, 0]); $0.emitterSize = Property([1800, 0, 900]); $0.sizeOverLife = Property([100, 100, 100]); $0.isAdditive = false; $0.endColor = Property([1, 1, 1, 1]) }),
         ("Rain", make { $0.sprite = .streak; $0.emitter = .line; $0.rate = p(500); $0.life = p(1.1); $0.size = p(26); $0.speed = p(1900); $0.speedRandom = p(15); $0.direction = p(176); $0.spread = p(2); $0.turbulence = p(0); $0.opacity = p(40); $0.emitterPosition = Property([0, -1050, 0]); $0.emitterSize = Property([2000, 0, 1000]); $0.sizeOverLife = Property([100, 100, 100]); $0.startColor = Property([0.75, 0.85, 1, 1]); $0.endColor = Property([0.75, 0.85, 1, 1]) }),
         ("Smoke", make { $0.sprite = .smoke; $0.emitter = .point; $0.rate = p(28); $0.life = p(4.5); $0.size = p(260); $0.speed = p(120); $0.direction = p(0); $0.spread = p(28); $0.drag = p(35); $0.turbulence = p(60); $0.sizeOverLife = Property([20, 70, 130]); $0.opacity = p(22); $0.spin = p(20); $0.isAdditive = false; $0.startColor = Property([0.75, 0.75, 0.78, 1]); $0.endColor = Property([0.35, 0.35, 0.38, 1]) }),
-        ("Embers", make { $0.sprite = .softGlow; $0.emitter = .line; $0.rate = p(80); $0.life = p(3.5); $0.size = p(9); $0.speed = p(180); $0.direction = p(0); $0.spread = p(50); $0.turbulence = p(140); $0.twinkle = p(50); $0.emitterPosition = Property([0, 900, 0]); $0.emitterSize = Property([1200, 0, 400]); $0.startColor = Property([1, 0.75, 0.3, 1]); $0.endColor = Property([1, 0.15, 0.02, 1]) }),
-        ("Sparkles", make { $0.sprite = .star; $0.rate = p(45); $0.life = p(1.2); $0.size = p(46); $0.speed = p(8); $0.twinkle = p(80); $0.spin = p(50); $0.emitterSize = Property([900, 900, 0]) }),
+        ("Embers", make { $0.sprite = .softGlow; $0.emitter = .line; $0.rate = p(110); $0.life = p(3.5); $0.size = p(24); $0.sizeRandom = p(75); $0.speed = p(240); $0.direction = p(0); $0.spread = p(50); $0.turbulence = p(140); $0.twinkle = p(50); $0.emitterPosition = Property([0, 900, 0]); $0.emitterSize = Property([1200, 0, 400]); $0.startColor = Property([1, 0.75, 0.3, 1]); $0.endColor = Property([1, 0.15, 0.02, 1]) }),
+        ("Sparkles", make { $0.sprite = .star; $0.rate = p(60); $0.life = p(1.2); $0.size = p(70); $0.speed = p(8); $0.twinkle = p(80); $0.spin = p(50); $0.emitterSize = Property([900, 900, 0]) }),
         ("Burst", make { $0.sprite = .streak; $0.emitter = .point; $0.rate = Property([900], keyframes: [Keyframe(time: 0, value: [2400], outgoing: .hold), Keyframe(time: 0.1, value: [0])]); $0.preRoll = p(0); $0.life = p(1.4); $0.size = p(18); $0.speed = p(1100); $0.drag = p(75); $0.gravity = Property([0, 420, 0]); $0.turbulence = p(0); $0.startColor = Property([1, 0.95, 0.8, 1]); $0.endColor = Property([1, 0.4, 0.1, 1]) }),
         ("Confetti", make { $0.sprite = .confetti; $0.emitter = .line; $0.rate = p(110); $0.life = p(5); $0.size = p(24); $0.speed = p(80); $0.direction = p(180); $0.spread = p(70); $0.gravity = Property([0, 160, 0]); $0.drag = p(30); $0.turbulence = p(90); $0.spin = p(260); $0.sizeOverLife = Property([100, 100, 100]); $0.opacityOverLife = Property([100, 100, 100]); $0.emitterPosition = Property([0, -1000, 0]); $0.emitterSize = Property([1200, 0, 300]); $0.isAdditive = false }),
-        ("Starfield", make { $0.sprite = .dot; $0.rate = p(260); $0.life = p(7); $0.preRoll = p(7); $0.size = p(5); $0.speed = p(0); $0.wind = Property([0, 0, -320]); $0.turbulence = p(0); $0.twinkle = p(35); $0.emitterPosition = Property([0, 0, 1800]); $0.emitterSize = Property([4200, 4200, 600]); $0.sizeOverLife = Property([60, 100, 100]) }),
+        ("Starfield", make { $0.sprite = .softGlow; $0.rate = p(300); $0.life = p(7); $0.preRoll = p(7); $0.size = p(20); $0.speed = p(0); $0.wind = Property([0, 0, -320]); $0.turbulence = p(0); $0.twinkle = p(35); $0.emitterPosition = Property([0, 0, 1800]); $0.emitterSize = Property([4200, 4200, 600]); $0.sizeOverLife = Property([60, 100, 100]) }),
     ]
+
+    /// Presets are designed for a tall 1080 by 1920 frame. This moves emitters on the edges to the edges of another frame.
+    func fitted(to size: Vec2) -> ParticleContent {
+        var c = self
+        let k = Vec2(size.x / 1080, size.y / 1920), unit = min(size.x, size.y) / 1080
+        c.emitterPosition.mapValues { [$0[0] * k.x, $0[1] * k.y, $0[2] * unit] }
+        c.emitterSize.mapValues { [$0[0] * k.x, $0[1] * k.y, $0[2] * unit] }
+        for path in [\ParticleContent.size, \.speed, \.turbulence, \.turbulenceScale] { c[keyPath: path].mapValues { [$0[0] * unit] } }
+        c.gravity.mapValues { $0.map { $0 * unit } }
+        c.wind.mapValues { $0.map { $0 * unit } }
+        return c
+    }
 
     private static func p(_ v: Double) -> Property { Property(v) }
     private static func make(_ change: (inout ParticleContent) -> Void) -> ParticleContent { var c = ParticleContent(); change(&c); return c }

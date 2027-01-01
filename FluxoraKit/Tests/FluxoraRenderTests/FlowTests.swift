@@ -74,7 +74,7 @@ final class FlowTests: XCTestCase {
                 var errors: [Float] = []
                 for j in my..<(h - my) { for i in mx..<(w - mx) { errors.append(simd_distance(v[j * w + i] / k, SIMD2(Float(dx), Float(dy)))) } }
                 errors.sort()
-                metric("flow \(neural ? "neural" : "search") shift \(dx),\(dy)", String(format: "median error %.2f px, 90%% below %.2f px, %.0f ms", errors[errors.count / 2], errors[errors.count * 9 / 10], Date().timeIntervalSince(start) * 1000))
+                metric("flow \(neural ? "neural" : "search") shift \(dx),\(dy)", String(format: "median error %.2f px, 90%% below %.2f px, %.0f ms %@", errors[errors.count / 2], errors[errors.count * 9 / 10], Date().timeIntervalSince(start) * 1000, neural ? (engine.neuralProblem ?? "network used") : ""))
                 if !neural { XCTAssertLessThan(errors[errors.count / 2], dx > 100 ? 1.5 : 0.35, "shift \(dx)") }
             }
         }

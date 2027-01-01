@@ -246,7 +246,7 @@ FX(fxSpotlight) {
     float3 l = float3(pointParam(p, 0, u) / ref, p[12] / 100), t = float3(pointParam(p, 2, u) / ref, 0), x = float3(layerPoint(gid, u) / ref, 0);
     float3 axis = normalize(t - l), d = x - l;
     float dist = length(d), c = dot(d / dist, axis), outer = cos(deg(p[4] / 2)), inner = cos(deg(p[4] / 2 * (1 - p[5] / 100)));
-    float w = smoothstep(outer, max(inner, outer + 1e-4), c) * pow(length(t - l) / dist, 2.0) * saturate(-(d / dist).z * -1.6);
+    float w = smoothstep(outer, max(inner, outer + 1e-4), c) * pow(length(t - l) / dist, 2.0) * saturate(-(d / dist).z * 1.6);
     float4 s = src.sample(sClamp, TEXEL);
     float3 light = p[7] / 100 + toLinear(float3(p[8], p[9], p[10])) * w * p[6] / 100;
     dst.write(float4(toGamma(toLinear(s.rgb) * light), s.a), gid);
@@ -295,13 +295,15 @@ FX(fxLightSweep) {
 FX(fxCaustics) {
     float2 x = layerPoint(gid, u) / max(p[1], 1.0);
     float t = u.time * p[2] / 100;
-    float2 i = x * 6.2831853, q = i; float c = 1;
+    float2 q = x * 6.2831853, i = q; float c = 1;
     for (int n = 0; n < 5; n++) {
         float s = t * (1 - 3.5 / float(n + 1)) * 2;
         i = q + float2(cos(s - i.x) + sin(s + i.y), sin(s - i.y) + cos(s + i.x));
-        c += 1 / length(float2(q.x / (sin(i.x + s) / 0.005 + 1e-4), q.y / (cos(i.y + s) / 0.005 + 1e-4)));
+        // Folds of the surface focus light where both waves are steep.
+        float a = sin(i.x + s), b = cos(i.y + s);
+        c += abs(a * b) / (1.25 * sqrt(a * a + b * b) + 1e-5);
     }
-    c = pow(abs(1.17 - pow(c / 5, 1.4)), mix(3.0, 14.0, p[3] / 100));
+    c = pow(saturate(1.17 - pow(c / 5, 1.4)), mix(3.0, 14.0, p[3] / 100));
     float2 bend = float2(noise3(float3(x * 3, t)), noise3(float3(x * 3 + 40, t))) * p[8] * u.scale / u.size;
     float4 s = src.sample(sClamp, TEXEL + bend);
     float3 l = saturate(c) * toLinear(float3(p[4], p[5], p[6])) * p[0] / 100 * 2;

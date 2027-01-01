@@ -46,7 +46,7 @@ struct MeshUniforms {
     float4 eye;          // w = light count
     float4 frontColor; float4 sideColor;
     float4 surface;      // front style, side style, roughness, reflection
-    float4 extra;        // environment turn, opacity, has environment image, time
+    float4 extra;        // environment turn, opacity, has environment image, 1 / height of the text
 };
 struct MeshLight { float4 position; float4 direction; float4 color; float4 cone; };
 struct MeshFragment { float4 position [[position]]; float3 world; float3 normal; float3 local; float material [[flat]]; };
@@ -55,19 +55,20 @@ vertex MeshFragment meshVertex(uint vid [[vertex_id]], const device MeshVertex *
     MeshFragment o; float4 p = float4(float3(v[vid].position), 1); o.position = u.toClip * p; o.world = (u.toWorld * p).xyz; o.normal = u.normalMatrix * float3(v[vid].normal); o.local = p.xyz; o.material = v[vid].material; return o;
 }
 
-/// A photo studio: dark room, bright horizon, two softboxes and a strip light. Roughness widens every edge.
+/// A photo studio: dark floor, glowing horizon, a ceiling that falls off, two softboxes and a strip light. Roughness widens every edge.
 static float3 studio(float3 d, float rough, float turn) {
-    d.xz = rotate2(d.xz, turn); float s = 0.02 + rough * 0.8; float up = -d.y; float3 c = mix(float3(0.025, 0.03, 0.04), float3(0.32, 0.36, 0.42), smoothstep(-0.4 - s, 0.9 + s, up));
-    c += float3(1.0, 0.97, 0.92) * 0.95 * exp(-pow((up - 0.02) / (0.09 + s * 0.6), 2.0)) * (0.55 + 0.45 * sin(atan2(d.z, d.x) * 2 + 0.6)); float az = atan2(d.x, -d.z);
+    d.xz = rotate2(d.xz, turn); float s = 0.02 + rough * 0.8; float up = -d.y;
+    float3 floorColor = mix(float3(0.42, 0.40, 0.38), float3(0.02, 0.022, 0.03), smoothstep(-0.75 - s, 0.02 + s * 0.4, up)), sky = mix(float3(1.25, 1.3, 1.38), float3(0.16, 0.19, 0.25), smoothstep(-0.05, 0.85 + s, up));
+    float3 c = mix(floorColor, sky, smoothstep(-0.03 - s, 0.03 + s, up)); float az = atan2(d.x, -d.z); c *= 0.86 + 0.24 * sin(az * 3 + 0.7);
     float box1 = smoothstep(s, -s, abs(az - 0.9) - 0.42) * smoothstep(s, -s, abs(up - 0.48) - 0.24), box2 = smoothstep(s, -s, abs(az + 1.15) - 0.24) * smoothstep(s, -s, abs(up - 0.3) - 0.42), strip = smoothstep(s, -s, abs(az - 2.5) - 0.08) * smoothstep(s, -s, abs(up) - 0.7);
     return c + (box1 * 3.2 + box2 * 2.2 * float3(0.85, 0.92, 1.0) + strip * 2.6) / (1 + rough * 2.2);
 }
 fragment float4 meshFragment(MeshFragment in [[stage_in]], constant MeshUniforms &u [[buffer(0)]], constant MeshLight *lights [[buffer(1)]], texture2d<float> env [[texture(0)]]) {
-    bool front = in.material < 0.5; int style = int(front ? u.surface.x : u.surface.y); float3 base = toLinear((front ? u.frontColor : u.sideColor).rgb), n = normalize(in.normal), v = normalize(u.eye.xyz - in.world); if (dot(n, v) < 0) n = -n; float rough = saturate(u.surface.z / 100), refl = u.surface.w / 100; float metal = 0, coat = 0.04, alpha = 1; float3 emit = 0;
+    bool front = in.material < 0.5; int style = int(front ? u.surface.x : u.surface.y); float3 base = toLinear((front ? u.frontColor : u.sideColor).rgb), n = normalize(in.normal), v = normalize(u.eye.xyz - in.world); if (dot(n, v) < 0) n = -n; if (front) n = normalize(n + float3(sin(in.world.x * u.extra.w * 1.9) * 0.10, (in.local.y * u.extra.w) * 0.85, 0)); float rough = saturate(u.surface.z / 100), refl = u.surface.w / 100; float metal = 0, coat = 0.04, alpha = 1; float3 emit = 0;
     if (style == 0) { rough = max(rough, 0.75); refl *= 0.25; } else if (style == 1) coat = 0.055; else if (style == 2) metal = 1; else if (style == 3) { metal = 1; base *= float3(1.0, 0.72, 0.3); } else if (style == 4) { metal = 1; rough = max(rough, 0.28); base *= 0.72; float brush = noise3(float3(in.local.x * 0.02, in.local.y * 2.2, in.local.z * 2.2)); n = normalize(n + float3(0, brush * 0.09, 0)); } else if (style == 5) { coat = 0.09; alpha = 0.32; base *= 0.8; } else if (style == 6) emit = base * 2.4;
     float nv = saturate(dot(n, v)); float3 r = reflect(-v, n), f0 = mix(float3(coat), base, metal), f = f0 + (1 - f0) * pow(1 - nv, 5.0) * (1 - rough * 0.7); float3 e;
     if (u.extra.z > 0.5) { float2 uv = float2(atan2(r.x, -r.z) / 6.2831853 + 0.5 + u.extra.x / 6.2831853, acos(clamp(-r.y, -1.0, 1.0)) / M_PI_F); constexpr sampler s(filter::linear, mip_filter::linear, s_address::repeat, t_address::clamp_to_edge); e = toLinear(env.sample(s, uv, level(rough * 7)).rgb) * 1.6; } else e = studio(r, rough, u.extra.x);
-    float3 diffuse = studio(n, 1.0, u.extra.x) * 0.95 + 0.12, o = base * (1 - metal) * diffuse + e * f * refl + emit;
+    float3 diffuse = studio(n, 1.0, u.extra.x) * 0.8 + 0.18, o = base * (1 - metal) * diffuse + e * f * refl + emit;
     for (int i = 0; i < int(u.eye.w); i++) { constant MeshLight &l = lights[i]; int kind = int(l.position.w); if (kind == 0) { o += base * l.color.rgb * 0.35; continue; } float3 to = kind == 3 ? -l.direction.xyz : l.position.xyz - in.world; float dist = length(to); float3 d = to / max(dist, 1e-3); float power = 1; if (kind == 2) power = smoothstep(l.cone.x, max(l.cone.y, l.cone.x + 1e-4), dot(-d, l.direction.xyz)); if (kind != 3 && l.direction.w > 0) { float q = max(dist / l.direction.w, 1.0); power /= q * q; } float3 h = normalize(d + v); float gloss = exp2(10 * (1 - rough) + 1); o += l.color.rgb * power * (base * (1 - metal) * saturate(dot(n, d)) * 0.9 + f * pow(saturate(dot(n, h)), gloss) * (gloss + 2) * 0.06 * saturate(dot(n, d))); }
     if (style == 5) { alpha = saturate(alpha + luma(f) * 1.6 + luma(e * f) * 0.6); }
     float a = alpha * u.extra.y; return float4(toGamma(o) * a, a);

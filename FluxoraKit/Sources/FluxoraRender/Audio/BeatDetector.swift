@@ -64,10 +64,16 @@ public enum BeatDetector {
         for i in env.indices { env[i] /= deviation }
 
         out.onsets = onsets(env)
-        guard let (period, clarity) = tempo(env) else { return out }
+        guard var (period, clarity) = tempo(env) else { return out }
         out.confidence = clarity
-        let path = track(env, period)
+        var path = track(env, period)
         guard path.count > 3 else { return out }
+        // Fast music is easily heard at half its tempo. When the moments halfway are hit about as hard as the beats, they are beats.
+        if 60 * perSecond / (period / 2) <= 190 {
+            func hit(_ i: Int) -> Double { Double(env[max(0, i - 3)..<min(count, i + 4)].max() ?? 0) }
+            let strong = path.reduce(0) { $0 + hit($1) } / Double(path.count), middle = zip(path, path.dropFirst()).reduce(0) { $0 + hit(($1.0 + $1.1) / 2) } / Double(path.count - 1)
+            if middle > strong * 0.55 { period /= 2; path = track(env, period) }
+        }
         out.beats = path.map { refine(env, $0) }
         // The straight line that fits all beats gives a more exact tempo than any single gap.
         let k = Double(out.beats.count), mx = (k - 1) / 2, my = out.beats.reduce(0, +) / k

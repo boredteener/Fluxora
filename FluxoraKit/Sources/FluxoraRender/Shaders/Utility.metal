@@ -37,7 +37,7 @@ kernel void fxChromaDelay(texture2d<float, access::sample> r [[texture(0)]], tex
 FX(fxMotionSmear) {
     float2 uv = TEXEL, v = 0, reach = 5 / float2(aux.get_width(), aux.get_height()); for (int i = 0; i < 13; i++) { float a = i * 2.4; float2 f = aux.sample(sClamp, uv + float2(cos(a), sin(a)) * reach * sqrt(float(i))).rg; if (dot(f, f) > dot(v, v)) v = f; }
     float4 c = src.sample(sClamp, uv); float speed = length(v * u.size) / u.scale; if (speed < p[2]) { dst.write(c, gid); return; } float2 d = v * p[0] / 100; float4 o = c; float line = mix(1.0, 0.4 + 1.2 * hash1(floor(dot(AT, normalize(float2(-v.y, v.x) + 1e-6)) / 4)), p[3] / 100);
-    const int n = 36; for (int i = n; i >= 1; i--) { float t = (i - interleaved(gid)) / n; float2 q = uv - d * t * line; float moving = length(aux.sample(sClamp, q).rg * u.size) / u.scale, k = smoothstep(p[2], p[2] * 2 + 1, moving) * pow(1 - t, 0.3 + p[1] / 40) * 0.28; o = mix(o, src.sample(sClamp, q), k); } dst.write(o, gid);
+    const int n = 36; for (int i = n; i >= 1; i--) { float t = (i - interleaved(gid)) / n; float2 q = uv - d * t * line; float moving = length(aux.sample(sClamp, q).rg * u.size) / u.scale, k = smoothstep(p[2], p[2] * 2 + 1, moving) * pow(1 - t, 0.3 + p[1] / 40) * 0.45; o = mix(o, src.sample(sClamp, q), k); } dst.write(o, gid);
 }
 
 // MARK: Keying

@@ -145,7 +145,10 @@ extension Renderer: EffectHost {
         let mask: CVPixelBuffer?
         do { mask = try kind == 0 ? Self.people(buffer, quality) : Self.subject(buffer) } catch { note(problem: "Subject detection isn't available: \(error.localizedDescription)"); return nil }
         let out: Surface
-        if let mask { out = try upload(mask: mask) } else { out = try pass.surface(8, 8, .r16Float); pass.clear(out) }
+        if let mask { out = try upload(mask: mask) } else {
+            note(problem: kind == 0 ? "No person was found in this picture. Main Subject finds other things too." : "No clear subject was found in this picture.")
+            out = try pass.surface(8, 8, .r16Float); pass.clear(out)
+        }
         subjects.append((full, out))
         if subjects.count > 12 { subjects.removeFirst() }
         return out
@@ -156,7 +159,15 @@ extension Renderer: EffectHost {
         r.qualityLevel = [.fast, .balanced, .accurate][min(max(quality, 0), 2)]
         r.outputPixelFormat = kCVPixelFormatType_OneComponent8
         try VNImageRequestHandler(cvPixelBuffer: b, options: [:]).perform([r])
-        return r.results?.first?.pixelBuffer
+        return r.results?.first.map(\.pixelBuffer).flatMap { isEmpty($0) ? nil : $0 }
+    }
+
+    private static func isEmpty(_ b: CVPixelBuffer) -> Bool {
+        CVPixelBufferLockBaseAddress(b, .readOnly); defer { CVPixelBufferUnlockBaseAddress(b, .readOnly) }
+        guard let base = CVPixelBufferGetBaseAddress(b)?.assumingMemoryBound(to: UInt8.self) else { return true }
+        let w = CVPixelBufferGetWidth(b), h = CVPixelBufferGetHeight(b), row = CVPixelBufferGetBytesPerRow(b)
+        for y in stride(from: 0, to: h, by: 2) { for x in stride(from: 0, to: w, by: 2) where base[y * row + x] > 96 { return false } }
+        return true
     }
 
     private static func subject(_ b: CVPixelBuffer) throws -> CVPixelBuffer? {

@@ -23,7 +23,7 @@ private extension FXContext {
 extension EffectCatalog {
     static let time: [EffectProgram] = [
         fx("echo", "Echo", .time, "Repeats earlier or later moments of the layer.", ["trail", "ghost", "delay", "repeat"], [
-            .int("count", "Echoes", 6, 1...30), .s("spacing", "Spacing", 2, -30...30, "frames"), .pct("decay", "Decay", 75), .choice("mode", "Mode", ["Behind", "In Front", "Add", "Brightest", "Screen", "Average"])],
+            .int("count", "Echoes", 6, 1...30), .s("spacing", "Spacing", 2, -30...30, "frames"), .pct("decay", "Decay", 75), .choice("mode", "Mode", ["Behind", "In Front", "Add", "Brightest", "Screen", "Average"], 3)],
            .custom { c in
                let n = c.values.int("count"), k = c.f("decay") / 100, mode = c.values.int("mode"), step = c.values.d("spacing")
                if mode == 5 {
@@ -95,7 +95,7 @@ extension EffectCatalog {
                return s
            }),
         fx("luma", "Luma Key", .matte, "Keeps a range of brightness and makes the rest transparent.", ["brightness", "black background", "screen"], [
-            .pct("low", "From", 12), .pct("high", "To", 100), .pct("lowSoft", "Dark Softness", 12), .pct("highSoft", "Bright Softness", 0), .toggle("invert", "Invert", false)], .kernel("fxLumaKey")),
+            .pct("low", "From", 25), .pct("high", "To", 100), .pct("lowSoft", "Dark Softness", 12), .pct("highSoft", "Bright Softness", 0), .toggle("invert", "Invert", false)], .kernel("fxLumaKey")),
         fx("difference", "Difference Matte", .matte, "Keeps only what differs from a clean background shot.", ["clean plate", "background"], [
             .layer("plate", "Clean Plate"), .pct("tolerance", "Tolerance", 10), .pct("soft", "Softness", 10), .px("blur", "Noise Smoothing", 2, 0...30)],
            .custom { c in
