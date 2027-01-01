@@ -1,0 +1,20 @@
+suites: FluxoraRenderTests/EffectTests/testShakeAndTime FluxoraRenderTests/EffectTests/testTransition FluxoraRenderTests/EffectTests/testGlitch FluxoraRenderTests/EffectTests/testStylize FluxoraRenderTests/EffectTests/testGenerate FluxoraRenderTests/PresetTests  exit: 65  seconds: 204
+FluxoraRenderTests/PresetTests.swift:35: error: -[FluxoraRenderTests.PresetTests testEffectPresets] : XCTAssertGreaterThan failed: ("2.170138888888889e-05") is not greater than ("0.5") - Neon Outline does not show
+FluxoraRenderTests/PresetTests.swift:35: error: -[FluxoraRenderTests.PresetTests testEffectPresets] : XCTAssertGreaterThan failed: ("3.580729166666667e-05") is not greater than ("0.5") - Sticker does not show
+FluxoraRenderTests/PresetTests.swift:37: error: -[FluxoraRenderTests.PresetTests testEffectPresets] : XCTAssertGreaterThan failed: ("1.4105902777777777e-05") is not greater than ("0.3") - Sticker looks like Neon Outline
+FluxoraRenderTests/PresetTests.swift:56: error: -[FluxoraRenderTests.PresetTests testTextPresets] : XCTAssertGreaterThan failed: ("0.0") is not greater than ("0.3") - Fade by Letter does not show
+FluxoraRenderTests/PresetTests.swift:56: error: -[FluxoraRenderTests.PresetTests testTextPresets] : XCTAssertGreaterThan failed: ("0.0") is not greater than ("0.3") - Flip Up does not show
+--- tests
+	 Executed 3 tests, with 14 failures (0 unexpected) in 6.885 (6.887) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 26.940 (26.945) seconds
+	 Executed 8 tests, with 14 failures (0 unexpected) in 33.825 (33.833) seconds
+	 Executed 8 tests, with 14 failures (0 unexpected) in 33.825 (33.834) seconds
+'-[FluxoraRenderTests.PresetTests testEffectPresets]' failed (6.473 seconds).
+'-[FluxoraRenderTests.PresetTests testTextPresets]' failed (0.410 seconds).
+** TEST FAILED **
+METRIC generate = 27 effects in 5.2 s
+METRIC glitch = 21 effects in 3.3 s
+METRIC shake = 17 effects in 6.0 s
+METRIC stylize = 37 effects in 5.3 s
+METRIC time = 10 effects in 3.7 s
+METRIC transition = 30 effects in 3.0 s
