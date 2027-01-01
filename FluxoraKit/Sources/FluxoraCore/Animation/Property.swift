@@ -238,14 +238,29 @@ public struct Property: Codable, Hashable, Sendable {
     /// around tight bends.
     private func pathValue(segment i: Int, time: Double) -> [Double] {
         let path = MotionPathSpan(from: keyframes[i], to: keyframes[i + 1])
-        let a = keyframes[i], b = keyframes[i + 1], dt = b.time - a.time
-        guard dt > 0, path.length > 1e-9 else { return a.value }
-        let average = path.length / dt
+        guard keyframes[i + 1].time > keyframes[i].time, path.length > 1e-9 else { return keyframes[i].value }
+        return path.point(atDistance: travel(i, length: path.length).value(at: time))
+    }
+
+    /// Distance covered over one span of a curved path.
+    private func travel(_ i: Int, length: Double) -> CubicSegment {
+        let a = keyframes[i], b = keyframes[i + 1], average = length / max(b.time - a.time, 1e-9)
         let out = a.outgoing == .bezier ? a.ease(out: 0) : Ease(speed: average)
         let inc = b.incoming == .bezier ? b.ease(in: 0) : Ease(speed: average)
-        let curve = CubicSegment(t0: a.time, v0: 0, out: out, t1: b.time, v1: path.length, in: inc)
-        return path.point(atDistance: curve.value(at: time))
+        return CubicSegment(t0: a.time, v0: 0, out: out, t1: b.time, v1: length, in: inc)
     }
+
+    /// True when one speed is shared by all axes, because the value follows a curved path.
+    public var sharesSpeed: Bool { usesMotionPath && dimensions >= 2 }
+
+    /// The eased curve of a span as the graph editor edits it. On a curved path it is the distance travelled.
+    public func graphSegment(_ i: Int, dimension d: Int) -> CubicSegment? {
+        guard sharesSpeed else { return segment(i, dimension: d) }
+        guard i >= 0, i + 1 < keyframes.count, keyframes[i].outgoing != .hold else { return nil }
+        return travel(i, length: pathLength(i))
+    }
+
+    public func pathLength(_ i: Int) -> Double { MotionPathSpan(from: keyframes[i], to: keyframes[i + 1]).length }
 
     /// Evenly sampled motion path for drawing over the preview.
     public func sampledMotionPath(stepsPerSpan: Int = 24) -> [[Double]] {

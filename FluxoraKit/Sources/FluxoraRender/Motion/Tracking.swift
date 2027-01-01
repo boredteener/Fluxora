@@ -286,8 +286,17 @@ public enum TrackingError: LocalizedError {
     public var errorDescription: String? { "There isn't enough detail here to follow. Put the tracker on a corner, a spot or something else that stands out." }
 }
 
+/// Why following a spot or an area came to an end.
+public enum TrackEnd: Hashable, Sendable {
+    case finished, stopped, leftPicture
+    /// The best match was only this good, from 0 to 1.
+    case lost(Double)
+}
+
 /// Measures movement in a layer. Uses the picture as it appears in the timeline, so retimed clips track correctly.
 public final class MotionTracker {
+    /// How the last run ended.
+    public private(set) var ending = TrackEnd.finished
     private let renderer: Renderer
     private let comp: Composition
     private let layer: UUID
@@ -319,19 +328,21 @@ public final class MotionTracker {
         var image = try picture(all[0]), at = start * image.scale - 0.5
         let r = min(max(Int((pattern * image.scale).rounded()), 5), 40), reach = min(max(Int((search * image.scale).rounded()), 4), 120)
         guard Self.holds(image, at, r) else { throw TrackingError.tooPlain }
+        ending = .finished
         // Everything is compared with this picture, turned and resized the way the spot has turned and grown since.
         var reference = image, anchor = at, turn = Vec2(1, 0), aligner = Self.aligner(image, at, r)
         var speed = Vec2(0, 0), out = [TrackSample(time: all[0], position: start, confidence: 1)]
         for (n, t) in all.enumerated().dropFirst() {
             image = try picture(t)
             let model = Self.normalized(reference, anchor, r, turn: turn)
-            guard var (place, score) = Self.search(model, image, near: at + speed, r, reach) else { break }
+            guard var (place, score) = Self.search(model, image, near: at + speed, r, reach) else { ending = .leftPicture; break }
             let b = place - Similarity(a: turn, b: [0, 0]).apply(anchor)
             if let fine = aligner?.align(image, start: Similarity(a: turn, b: b).matrix), fine.score > score - 0.08 {
                 let q = RobustFit.project(fine.matrix, anchor), k = Vec2(fine.matrix.columns.0.x, fine.matrix.columns.0.y)
                 if simd_distance(q, place) < max(3, Double(r) * 0.4), simd_length(k) > 0.25, simd_length(k) < 4 { place = q; turn = k; score = max(score, min(fine.score, 1)) }
             }
-            guard score > 0.45, place.x > 0, place.y > 0, place.x < Double(image.width), place.y < Double(image.height) else { break }
+            guard place.x > 0, place.y > 0, place.x < Double(image.width), place.y < Double(image.height) else { ending = .leftPicture; break }
+            guard score > 0.45 else { ending = .lost(score); break }
             speed = place - at
             at = place
             // The reference is renewed only when the spot has really changed, because every renewal adds a tiny error. A very low
@@ -339,7 +350,7 @@ public final class MotionTracker {
             if score < 0.8, score > 0.62 { reference = image; anchor = at; turn = Vec2(1, 0); aligner = Self.aligner(image, at, r) }
             let s = TrackSample(time: t, position: (at + 0.5) / image.scale, confidence: score)
             out.append(s)
-            if !progress(Double(n) / Double(all.count - 1), s) { break }
+            if !progress(Double(n) / Double(all.count - 1), s) { ending = .stopped; break }
         }
         return out
     }
@@ -438,6 +449,7 @@ public final class MotionTracker {
         }
         // `total` runs from the first picture to the current one, `base` from the first picture to the reference.
         var total = matrix_identity_double3x3, base = total, last = total, aligner = anchor(before, first)
+        ending = .finished
         for (n, t) in all.enumerated().dropFirst() {
             let now = try picture(t), shape = first.map { RobustFit.project(total, $0) }
             let p = PointFlow.features(before, count: 160) { x, y in Triangulator.contains(shape, Vec2(x, y)) }, q = PointFlow.follow(p, from: before, to: now)
@@ -451,7 +463,7 @@ public final class MotionTracker {
             var found: simd_double3x3?, confidence = 0.0
             if let fine = aligner?.align(now, start: guess * base.inverse), fine.score > 0.5 { found = fine.matrix * base; confidence = fine.score }
             else if step != nil { found = guess; confidence = min(share, 0.5) }
-            guard var next = found else { break }
+            guard var next = found else { ending = .lost(confidence); break }
             next = next * (1 / next.columns.2.z)
             last = next * total.inverse
             total = next
@@ -461,7 +473,7 @@ public final class MotionTracker {
             inLayer = inLayer * (1 / inLayer.columns.2.z)
             let s = RegionSample(time: t, transform: inLayer, confidence: min(confidence, 1))
             out.append(s)
-            if !progress(Double(n) / Double(all.count - 1), s) { break }
+            if !progress(Double(n) / Double(all.count - 1), s) { ending = .stopped; break }
         }
         return out
     }

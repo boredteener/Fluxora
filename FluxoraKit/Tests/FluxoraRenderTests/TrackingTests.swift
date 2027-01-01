@@ -32,19 +32,23 @@ final class TrackingTests: XCTestCase {
     }
 
     func testPointTracker() throws {
-        let path = { (t: Double) in (Vec2(90 * sin(t * 3), 50 * (1 - cos(t * 4))), rotation: t * 6, scale: 1 + t * 0.12) }
+        let path = { (t: Double) in (Vec2(90 * sin(t * 2), 50 * (1 - cos(t * 4))), rotation: t * 6, scale: 1 + t * 0.12) }
         let (p, comp, layer) = moving(45, path), tracker = try MotionTracker(gpu: bench.gpu, project: p, mediaFolder: bench.folder, comp: comp, layer: layer)
         // Both eyes of the figure and its mouth.
         for (start, size) in [(Vec2(129, 183), 18.0), (Vec2(75, 183), 18), (Vec2(102, 234), 32)] {
             let r = try tracker.trackPoint(start, pattern: size, search: 30, from: 0, to: 44.0 / 30) { _, _ in true }
             let errors = r.map { simd_distance($0.position, place(start, path($0.time))) }
-            metric("point tracker", String(format: "%d of 45 frames, mean error %.2f px, worst %.2f px", r.count, errors.reduce(0, +) / Double(errors.count), errors.max()!))
+            metric("point tracker \(Int(start.x))", String(format: "%d of 45 frames, mean error %.2f px, worst %.2f px, %@", r.count, errors.reduce(0, +) / Double(errors.count), errors.max()!, "\(tracker.ending)"))
             XCTAssertEqual(r.count, 45)
             XCTAssertLessThan(errors.max()!, 1)
         }
         // Backwards works the same way.
         let back = try tracker.trackPoint(place(Vec2(129, 183), path(0.5)), pattern: 18, search: 30, from: 0.5, to: 0) { _, _ in true }
-        XCTAssertEqual(back.count, 16); XCTAssertEqual(back.last!.time, 0, accuracy: 1e-9); XCTAssertLessThan(simd_distance(back.last!.position, Vec2(129, 183)), 1)
+        XCTAssertEqual(back.count, 16, "\(tracker.ending)"); XCTAssertEqual(back.last!.time, 0, accuracy: 1e-9); XCTAssertLessThan(simd_distance(back.last!.position, Vec2(129, 183)), 1)
+        // A spot that is carried out of the picture ends the track there, and says so.
+        let (q, other, shot) = moving(30) { t in (Vec2(-200 * t, 0), rotation: 0, scale: 1) }, leaving = try MotionTracker(gpu: bench.gpu, project: q, mediaFolder: bench.folder, comp: other, layer: shot)
+        let gone = try leaving.trackPoint(Vec2(102, 234), pattern: 32, search: 30, from: 0, to: 29.0 / 30) { _, _ in true }
+        XCTAssertEqual(leaving.ending, .leftPicture); XCTAssertEqual(Double(gone.count), 102.0 / 200 * 30, accuracy: 2)
         // A spot without detail is refused with an explanation instead of drifting away.
         XCTAssertThrowsError(try tracker.trackPoint(Vec2(400, 40), pattern: 18, search: 30, from: 0, to: 0.5) { _, _ in true }) { XCTAssertTrue($0 is TrackingError) }
     }

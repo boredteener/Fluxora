@@ -584,5 +584,7 @@ extension LayerContent {
     var isNull: Bool { if case .null = self { return true }; return false }
     /// Sound has nothing to see or move.
     var hasPlace: Bool { if case .audio = self { return false }; return true }
+    /// Has pixels of its own, or stands in for those below it, so masks, blending and effects make sense.
+    var hasPicture: Bool { hasPlace && !isCameraOrLight && !isNull }
     var opensOnDoubleTap: Bool { switch self { case .text, .text3D, .composition: return true; default: return false } }
 }

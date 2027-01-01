@@ -2,7 +2,7 @@ import Observation
 import SwiftUI
 import UIKit
 import FluxoraCore
-import FluxoraRender
+@preconcurrency import FluxoraRender
 
 struct KeyRef: Hashable {
     var layer: UUID
@@ -124,6 +124,8 @@ struct TextEntry: Identifiable {
     @ObservationIgnored var timeListeners: [ObjectIdentifier: (Double) -> Void] = [:]
     @ObservationIgnored var frameListeners: [ObjectIdentifier: () -> Void] = [:]
     var trackDraft = TrackDraft()
+    /// Beats found so far, by asset.
+    var beats: [UUID: BeatAnalysis] = [:]
 
     init(app: AppModel, gpu: GPU, project: Project) {
         self.app = app
@@ -263,6 +265,17 @@ struct TextEntry: Identifiable {
         guard let old = try? app.store.load(id).project else { return }
         edit("Discard Recovered Edits") { $0 = old }
         notice = nil
+    }
+
+    /// Deletes media that nothing uses any more. Undo steps could still need it, so they are forgotten too.
+    func removeUnusedMedia() {
+        var p = project
+        let before = p.assets.count, freed = app.store.removeUnusedMedia(&p)
+        history = History()
+        project = p
+        changed()
+        save()
+        say(before == p.assets.count && freed == 0 ? "Everything in this project is in use" : "\(before - p.assets.count) files removed, \(Say.bytes(freed)) freed")
     }
 
     func finish() {
@@ -440,8 +453,8 @@ extension LongTask {
 
 /// A tracking area being placed on the preview, in layer pixels.
 struct TrackDraft: Equatable {
-    enum Use: Equatable { case point, mask(UUID), cornerPin }
-    var use = Use.point
+    /// Layer that receives the movement. Nil makes a new null.
+    var target: UUID?
     var point = Vec2(0, 0)
     var pattern = 40.0
     var search = 90.0

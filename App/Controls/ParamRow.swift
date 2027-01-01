@@ -230,7 +230,7 @@ struct ToneCurveEditor: View {
     var body: some View {
         GeometryReader { g in
             let s = g.size, pts = list, curve = ToneCurve(points)
-            func at(_ p: SIMD2<Double>) -> CGPoint { CGPoint(x: p.x * s.width, y: (1 - p.y) * s.height) }
+            let at: (SIMD2<Double>) -> CGPoint = { p in CGPoint(x: p.x * s.width, y: (1 - p.y) * s.height) }
             Canvas { c, _ in
                 var grid = Path()
                 for i in 1..<4 { let x = s.width * CGFloat(i) / 4, y = s.height * CGFloat(i) / 4; grid.move(to: CGPoint(x: x, y: 0)); grid.addLine(to: CGPoint(x: x, y: s.height)); grid.move(to: CGPoint(x: 0, y: y)); grid.addLine(to: CGPoint(x: s.width, y: y)) }

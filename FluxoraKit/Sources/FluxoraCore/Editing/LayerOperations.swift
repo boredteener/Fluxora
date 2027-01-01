@@ -289,3 +289,90 @@ public extension Transform {
         }
     }
 }
+
+// MARK: - Speed
+
+public extension Layer {
+    /// One speed for the whole clip. The same part of the source stays in view, so the clip gets shorter or longer.
+    /// `sourceFrame` is the length of a source frame. Backwards playback starts on the last frame, not after it.
+    mutating func setConstantSpeed(_ percent: Double, sourceDuration: Double?, sourceFrame: Double = 0) {
+        guard content.canRetime else { return }
+        let head = localTime(inPoint), map = RetimeMap(retime: retime, sourceDuration: sourceDuration)
+        let first = map.rawSourceTime(head), last = map.rawSourceTime(localTime(outPoint))
+        var a = min(first, last), b = max(first, last)
+        if let d = sourceDuration { a = min(max(a, 0), d); b = min(max(b, 0), d) }
+        retime.mode = .speed
+        retime.speed = Property(percent)
+        retime.pin(percent < 0 ? max(b - sourceFrame, a) : a, at: head)
+        if b > a, abs(percent) > 0.01 { outPoint = inPoint + (b - a) / abs(percent / 100) }
+    }
+
+    /// Lays a ready-made velocity curve over the clip. It begins on the same source frame as before, or later when the curve
+    /// runs backwards past the start of the source and there is enough footage to avoid that.
+    mutating func applyVelocity(_ shape: Retime.VelocityShape, sourceDuration: Double?) {
+        guard content.canRetime else { return }
+        let head = localTime(inPoint), tail = localTime(outPoint), start = RetimeMap(retime: retime, sourceDuration: sourceDuration).rawSourceTime(head)
+        retime.apply(shape, from: head, to: tail)
+        retime.pin(start, at: head)
+        guard let d = sourceDuration else { return }
+        let map = RetimeMap(retime: retime, sourceDuration: d), times = (0...240).map { map.rawSourceTime(head + (tail - head) * Double($0) / 240) }
+        let low = times.min() ?? 0, high = times.max() ?? 0
+        if low < 0 { retime.pin(start - low, at: head) } else if high > d, low > 0 { retime.pin(start - min(high - d, low), at: head) }
+    }
+}
+// MARK: - Frame size
+
+public extension Composition {
+    /// What happens to layers when the frame changes size.
+    enum ResizeMode: Int, CaseIterable, Sendable {
+        case keep, center, scale
+        public var title: String { ["Stay in place", "Stay centred", "Scale with the frame"][rawValue] }
+    }
+
+    mutating func resize(width newWidth: Int, height newHeight: Int, mode: ResizeMode) {
+        let old = size
+        width = newWidth; height = newHeight
+        guard mode != .keep, old != size else { return }
+        let k = mode == .scale ? min(size.x / old.x, size.y / old.y) : 1, from = old / 2, to = size / 2
+        func move(_ p: inout Property, _ map: ([Double]) -> [Double]) {
+            p.base = map(p.base)
+            p.replaceKeyframes(p.keyframes.map { key in
+                var n = key
+                n.value = map(key.value)
+                // Speeds and path handles are distances, so they grow with the frame.
+                n.easeIn = key.easeIn.map { Ease(speed: $0.speed * k, influence: $0.influence) }
+                n.easeOut = key.easeOut.map { Ease(speed: $0.speed * k, influence: $0.influence) }
+                n.tangentIn = key.tangentIn?.map { $0 * k }; n.tangentOut = key.tangentOut?.map { $0 * k }
+                return n
+            })
+        }
+        func place(_ v: [Double]) -> [Double] { v.enumerated().map { i, x in i == 0 ? (x - from.x) * k + to.x : i == 1 ? (x - from.y) * k + to.y : x * k } }
+        for i in layers.indices where layers[i].parentID == nil {
+            move(&layers[i].transform.position, place)
+            move(&layers[i].transform.positionX) { [($0[0] - from.x) * k + to.x] }
+            move(&layers[i].transform.positionY) { [($0[0] - from.y) * k + to.y] }
+            move(&layers[i].transform.positionZ) { [$0[0] * k] }
+            switch layers[i].content {
+            case .camera(var c):
+                move(&c.pointOfInterest, place)
+                for path in [\CameraContent.zoom, \CameraContent.focusDistance] { move(&c[keyPath: path]) { $0.map { $0 * k } } }
+                layers[i].content = .camera(c)
+            case .light(var l): move(&l.pointOfInterest, place); layers[i].content = .light(l)
+            default: if k != 1 { move(&layers[i].transform.scale) { $0.map { $0 * k } } }
+            }
+        }
+    }
+
+    /// A new frame rate moves edit points to the nearest new frame. Keyframes keep their exact times.
+    mutating func setFrameRate(_ rate: Double) {
+        guard rate > 0, rate != fps else { return }
+        fps = rate
+        for i in layers.indices {
+            let a = snapped(layers[i].inPoint)
+            layers[i].outPoint = max(snapped(layers[i].outPoint), a + frameDuration)
+            layers[i].inPoint = a
+        }
+        if let w = workArea { let a = snapped(w.lowerBound); workArea = a...max(snapped(w.upperBound), a + frameDuration) }
+        for i in markers.indices { markers[i].time = snapped(markers[i].time) }
+    }
+}

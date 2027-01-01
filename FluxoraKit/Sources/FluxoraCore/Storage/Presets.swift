@@ -114,6 +114,8 @@ public struct Preset: Codable, Hashable, Identifiable, Sendable {
         }
         if var r = retime, layer.content.canRetime {
             r.speed = place(r.speed); r.remap = place(r.remap); r.footageBlur = place(r.footageBlur)
+            // The clip keeps beginning on the frame it began on.
+            r.pin(RetimeMap(retime: layer.retime, sourceDuration: nil).rawSourceTime(origin), at: origin)
             layer.retime = r
         }
         if !animators.isEmpty, case .text(var t) = layer.content {

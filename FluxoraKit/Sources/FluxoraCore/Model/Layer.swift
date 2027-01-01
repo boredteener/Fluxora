@@ -216,6 +216,8 @@ public struct Retime: Codable, Hashable, Sendable {
     public var mode: RetimeMode = .off
     /// Percent. 100 is normal, 0 is a freeze, negative plays backwards. Keyframe times are layer time.
     public var speed = Property(100)
+    /// Source seconds at layer time 0 in velocity mode. Lets a trimmed or reversed clip start anywhere in its source.
+    public var sourceOffset = 0.0
     /// Source seconds shown at each layer time.
     public var remap = Property(0)
     public var interpolation: FrameInterpolation = .flow

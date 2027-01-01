@@ -78,10 +78,10 @@ public extension Property {
         guard let i = keyframes.firstIndex(where: { $0.id == id }) else { return nil }
         switch side {
         case .outgoing:
-            guard keyframes[i].outgoing != .hold, let s = segment(i, dimension: d) else { return nil }
+            guard keyframes[i].outgoing != .hold, let s = graphSegment(i, dimension: d) else { return nil }
             return (s.t0 + s.x1 * s.duration, s.y1)
         case .incoming:
-            guard i > 0, let s = segment(i - 1, dimension: d) else { return nil }
+            guard i > 0, let s = graphSegment(i - 1, dimension: d) else { return nil }
             return (s.t0 + s.x2 * s.duration, s.y2)
         }
     }
@@ -121,8 +121,8 @@ public extension Property {
     /// Turns linear sides into equivalent Bézier handles so dragging starts from the shape on screen.
     private mutating func materializeLinear(_ id: UUID) {
         guard let i = keyframes.firstIndex(where: { $0.id == id }) else { return }
-        let before = i > 0 ? keyframes[i].value.indices.map { segment(i - 1, dimension: $0)?.incomingEase } : []
-        let after = keyframes[i].value.indices.map { segment(i, dimension: $0)?.outgoingEase }
+        let before = i > 0 ? keyframes[i].value.indices.map { graphSegment(i - 1, dimension: $0)?.incomingEase } : []
+        let after = keyframes[i].value.indices.map { graphSegment(i, dimension: $0)?.outgoingEase }
         updateKeyframe(id) { k in
             if k.incoming == .linear {
                 for d in k.value.indices where before.indices.contains(d) { if let e = before[d], k.easeIn.indices.contains(d) { k.easeIn[d] = e } }
@@ -198,6 +198,21 @@ public struct GraphCurve: Codable, Hashable, Sendable {
         let a = property.keyframes[i0], b = property.keyframes[i1]
         let dt = b.time - a.time
         guard dt > 0, a.value.indices.contains(d) else { return nil }
+        if property.sharesSpeed {
+            // On a curved path the shape is distance over time.
+            var travelled = [0.0]
+            for i in i0..<i1 { travelled.append(travelled[travelled.count - 1] + property.pathLength(i)) }
+            let total = max(travelled[travelled.count - 1], 1e-9)
+            points = (i0...i1).map { i in
+                let into = i > i0 ? property.graphSegment(i - 1, dimension: 0)?.incomingEase : nil
+                let out = i < i1 ? property.graphSegment(i, dimension: 0)?.outgoingEase : nil
+                return Point(x: (property.keyframes[i].time - a.time) / dt, y: travelled[i - i0] / total,
+                             slopeIn: (into?.speed ?? 0) * dt / total, influenceIn: into?.influence ?? 1.0 / 3,
+                             slopeOut: (out?.speed ?? 0) * dt / total, influenceOut: out?.influence ?? 1.0 / 3,
+                             isHold: property.keyframes[i].outgoing == .hold && i < i1)
+            }
+            return
+        }
         var rise = b.value[d] - a.value[d]
         if abs(rise) < 1e-9 {
             let r = property.valueRange(dimension: d, from: a.time, to: b.time)
@@ -234,7 +249,9 @@ public struct GraphCurve: Codable, Hashable, Sendable {
                   var b = property.keyframes.first(where: { $0.id == pair.1.id }) else { continue }
             let dt = b.time - a.time
             guard dt > 0 else { continue }
-            let rise = a.value.indices.map { b.value[$0] - a.value[$0] }
+            let path = property.sharesSpeed ? MotionPathSpan(from: a, to: b) : nil
+            // Curved paths take their speed from the distance instead of from each axis.
+            let rise = a.value.indices.map { path?.length ?? (b.value[$0] - a.value[$0]) }
             func ease(_ slope: Double, _ influence: Double) -> [Ease] { rise.map { Ease(speed: slope * $0 / dt, influence: influence) } }
             var keys = property.keyframes.filter { $0.time < a.time - 1e-9 || $0.time > b.time + 1e-9 }
             a.outgoing = points[0].isHold ? .hold : .bezier
@@ -245,11 +262,24 @@ public struct GraphCurve: Codable, Hashable, Sendable {
             b.easeIn = ease(end.slopeIn, end.influenceIn)
             b.isContinuous = false
             keys.append(a)
-            for p in points.dropFirst().dropLast() {
-                keys.append(Keyframe(time: a.time + p.x * dt, value: a.value.indices.map { a.value[$0] + rise[$0] * p.y },
-                                     incoming: .bezier, outgoing: p.isHold ? .hold : .bezier,
-                                     easeIn: ease(p.slopeIn, p.influenceIn), easeOut: ease(p.slopeOut, p.influenceOut),
-                                     isContinuous: abs(p.slopeIn - p.slopeOut) < 1e-6))
+            var last = 0.0
+            for (n, p) in points.dropFirst().dropLast().enumerated() {
+                let value = path?.point(atDistance: p.y * path!.length) ?? a.value.indices.map { a.value[$0] + rise[$0] * p.y }
+                // On a path, speeds belong to the distance between two keyframes and point away from the last one.
+                let inward = path == nil || p.y >= last ? 1.0 : -1.0
+                let following = points[n + 2].y, outward = path == nil || following >= p.y ? 1.0 : -1.0
+                var key = Keyframe(time: a.time + p.x * dt, value: value,
+                                   incoming: .bezier, outgoing: p.isHold ? .hold : .bezier,
+                                   easeIn: ease(p.slopeIn * inward, p.influenceIn), easeOut: ease(p.slopeOut * outward, p.influenceOut),
+                                   isContinuous: abs(p.slopeIn - p.slopeOut) < 1e-6 && inward == outward)
+                // The first arrival keeps the bend of the path. Everything after it swings along a straight line.
+                if n == 0, path != nil { key.tangentIn = b.tangentIn }
+                keys.append(key)
+                last = p.y
+            }
+            if path != nil, points.count > 2 {
+                b.tangentIn = nil
+                if last > end.y { b.easeIn = ease(-end.slopeIn, end.influenceIn) }
             }
             keys.append(b)
             property.replaceKeyframes(keys)

@@ -63,7 +63,8 @@ final class EffectTests: XCTestCase {
                     func matters(_ s: Stage, _ from: EffectInstance, _ times: [Double]) throws -> Bool {
                         for t in times {
                             let base = Pixels(try s.image(from, t))
-                            for v in Self.alternatives(p) {
+                            // The demo settings may differ from the normal ones, so those count as another value too.
+                            for v in Self.alternatives(p) + [p.defaults] where v != (from.params[p.id]?.base ?? []) {
                                 var changed = from
                                 changed.params[p.id] = Property(v)
                                 if Pixels(try s.image(changed, t)).difference(base) > 0.02 { return true }
@@ -81,6 +82,8 @@ final class EffectTests: XCTestCase {
                             let options: [[Double]]
                             switch q.kind {
                             case .toggle, .choice: options = Self.alternatives(q)
+                            // Negative amounts often do something else entirely, such as pinching instead of swelling.
+                            case .slider(let r, _) where r.lowerBound < 0: options = Array(Self.alternatives(q).prefix(2)) + [[r.lowerBound]]
                             case .slider, .integer, .angle, .point: options = Array(Self.alternatives(q).prefix(2))
                             default: options = []
                             }

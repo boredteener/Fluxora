@@ -38,7 +38,7 @@ public enum Archive {
             let v = try url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
             guard v.isRegularFile == true else { continue }
             let path = String(url.resolvingSymlinksInPath().path.dropFirst(root.count))
-            guard let first = path.split(separator: "/").first, !excluding.contains(String(first)) else { continue }
+            guard let first = path.split(separator: "/").first, !excluding.contains(String(first)), !url.lastPathComponent.hasPrefix("proxy-"), !url.lastPathComponent.hasPrefix("part-") else { continue }
             entries.append(Entry(path: path, size: Int64(v.fileSize ?? 0)))
         }
         entries.sort { $0.path < $1.path }

@@ -215,8 +215,6 @@ extension EditorModel {
         if end > comp.duration + 1e-6 { editComp("Extend Composition") { $0.duration = $0.snapped(end) } }
     }
 
-    /// The first clip that is trimmed or moved on its own still decides the length, so no empty time is left behind.
-
     // MARK: Markers and work area
 
     func addMarker(at t: Double, name: String = "") {

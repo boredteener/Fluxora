@@ -182,7 +182,9 @@ final class AnimationTests: XCTestCase {
     func testForwardReverseForwardEasesThroughZero() {
         var r = Retime()
         r.apply(.forwardReverseForward, from: 0, to: 3)
-        let map = RetimeMap(retime: r, sourceDuration: 30, sourceStart: 5)
+        r.sourceOffset = 5
+        let map = RetimeMap(retime: r, sourceDuration: 30)
+        XCTAssertEqual(map.rawSourceTime(0), 5)
         var directions: [Int] = [], previousRate = map.rate(0)
         for i in 0...3000 {
             let t = 3 * Double(i) / 3000, rate = map.rate(t)
@@ -212,5 +214,90 @@ final class AnimationTests: XCTestCase {
         r.speed = Property([100], keyframes: [Keyframe(time: 1, value: [0], outgoing: .hold), Keyframe(time: 2, value: [100])])
         let map = RetimeMap(retime: r, sourceDuration: 10)
         XCTAssertEqual(map.rawSourceTime(1.2), map.rawSourceTime(1.9), accuracy: 1e-12)
+    }
+
+    // MARK: Speed changes on a layer
+
+    private func clip(_ inPoint: Double, _ outPoint: Double, start: Double = 0) -> Layer {
+        var l = Layer(name: "Clip", content: .video(UUID()), startTime: start, duration: 10)
+        l.inPoint = inPoint; l.outPoint = outPoint
+        return l
+    }
+    private func source(_ l: Layer, _ t: Double) -> Double { RetimeMap(retime: l.retime, sourceDuration: 10).sourceTime(l.localTime(t)) }
+
+    func testConstantSpeedKeepsTheSamePartOfTheClip() {
+        // A clip trimmed to seconds 2 to 6 of its source, placed at 3.
+        var l = clip(3, 7, start: 1)
+        l.setConstantSpeed(200, sourceDuration: 10, sourceFrame: 1.0 / 30)
+        XCTAssertEqual(l.duration, 2, accuracy: 1e-9)
+        XCTAssertEqual(l.inPoint, 3)
+        XCTAssertEqual(source(l, 3), 2, accuracy: 1e-9); XCTAssertEqual(source(l, 5), 6, accuracy: 1e-9)
+        l.setConstantSpeed(-100, sourceDuration: 10, sourceFrame: 1.0 / 30)
+        XCTAssertEqual(l.duration, 4, accuracy: 1e-9)
+        XCTAssertEqual(source(l, 3), 6 - 1.0 / 30, accuracy: 1e-9, "Reverse starts on the last frame")
+        XCTAssertEqual(source(l, 5), 4 - 1.0 / 30, accuracy: 1e-9)
+        l.setConstantSpeed(100, sourceDuration: 10)
+        XCTAssertEqual(source(l, 3), 2, accuracy: 0.05)
+    }
+
+    func testVelocityShapesStayInsideTheClip() {
+        for shape in Retime.VelocityShape.allCases {
+            var l = clip(0, 3)
+            l.applyVelocity(shape, sourceDuration: 10)
+            let map = RetimeMap(retime: l.retime, sourceDuration: 10)
+            for i in 0...300 {
+                let s = map.rawSourceTime(Double(i) / 100)
+                XCTAssertTrue(s > -1e-6 && s < 10 + 1e-6, "\(shape) leaves the clip at \(s)")
+            }
+        }
+    }
+
+    // MARK: Curved motion paths in the graph editor
+
+    private func curved() -> Property {
+        var a = Keyframe(time: 0, value: [0, 0, 0], incoming: .bezier, outgoing: .bezier), b = Keyframe(time: 1, value: [400, 0, 0], incoming: .bezier, outgoing: .bezier)
+        a.easeIn = [.easy]; a.easeOut = [.easy]; b.easeIn = [.easy]; b.easeOut = [.easy]
+        a.tangentOut = [100, -200, 0]; b.tangentIn = [-100, -200, 0]
+        var p = Property([0, 0, 0], keyframes: [a, b])
+        p.usesMotionPath = true
+        return p
+    }
+    private func distance(_ a: [Double], _ b: [Double]) -> Double { zip(a, b).map { ($0 - $1) * ($0 - $1) }.reduce(0, +).squareRoot() }
+
+    func testCurveSurvivesCopyingOnACurvedPath() throws {
+        var p = curved()
+        let ids = Set(p.keyframes.map(\.id)), fast = GraphCurve(x1: 0.1, y1: 0.8, x2: 0.4, y2: 1)
+        fast.apply(to: &p, ids: ids)
+        let copy = try XCTUnwrap(GraphCurve(property: p, ids: Set(p.keyframes.map(\.id))))
+        for i in 0...20 { let x = Double(i) / 20; XCTAssertEqual(copy.value(at: x), fast.value(at: x), accuracy: 0.01) }
+    }
+
+    func testOvershootOnACurvedPathPassesTheEndAndComesBack() {
+        var p = curved()
+        let ids = Set(p.keyframes.map(\.id))
+        GraphCurve(points: [.init(x: 0, y: 0, slopeOut: 3), .init(x: 0.6, y: 1.2), .init(x: 1, y: 1)]).apply(to: &p, ids: ids)
+        XCTAssertLessThan(distance(p.value(at: 1), [400, 0, 0]), 1e-6)
+        XCTAssertGreaterThan(distance(p.value(at: 0.6), [400, 0, 0]), 20, "It should swing past the end")
+        var last = p.value(at: 0), longest = 0.0
+        for i in 1...400 { let now = p.value(at: Double(i) / 400); longest = max(longest, distance(now, last)); last = now }
+        XCTAssertLessThan(longest, 12, "Movement may not jump")
+    }
+
+    // MARK: Composition settings
+
+    func testResizingScalesEverythingTogether() {
+        var c = Composition(name: "C", width: 1080, height: 1920, fps: 30, duration: 5)
+        var l = Layer(name: "A", content: .null, duration: 5, transform: Transform(position: [540, 480, 0]))
+        l.transform.position = Property([540, 480, 0], keyframes: [Keyframe(time: 0, value: [540, 480, 0]), Keyframe(time: 1, value: [1080, 960, 0], easeIn: [Ease(speed: 540), Ease(speed: 480), Ease()])])
+        c.insert(l)
+        c.resize(width: 2160, height: 3840, mode: .scale)
+        XCTAssertEqual(c.layers[0].transform.position.keyframes[0].value, [1080, 960, 0])
+        XCTAssertEqual(c.layers[0].transform.position.keyframes[1].value, [2160, 1920, 0])
+        XCTAssertEqual(c.layers[0].transform.position.keyframes[1].easeIn[0].speed, 1080)
+        XCTAssertEqual(c.layers[0].transform.scale.base, [200, 200, 200])
+        c.resize(width: 3840, height: 2160, mode: .center)
+        XCTAssertEqual(c.layers[0].transform.position.keyframes[0].value, [1920, 120, 0])
+        c.setFrameRate(24)
+        for l in c.layers { XCTAssertEqual(l.outPoint * 24, (l.outPoint * 24).rounded(), accuracy: 1e-9) }
     }
 }

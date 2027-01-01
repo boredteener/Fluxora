@@ -125,7 +125,8 @@ final class Bench {
         photo = try picture("photo.png", 1280, 720) { Self.scene($0, 1280, 720) }
         map = try picture("map.png", 640, 360) { ctx in
             for i in 0..<640 { ctx.setFillColor(gray: 0.5 + 0.5 * sin(Double(i) / 40), alpha: 1); ctx.fill(CGRect(x: i, y: 0, width: 1, height: 360)) }
-            for i in 0..<8 { ctx.setFillColor(gray: i % 2 == 0 ? 1 : 0, alpha: 0.7); ctx.fillEllipse(in: CGRect(x: 40 + i * 72, y: 110, width: 60, height: 140)) }
+            // Colored, so that effects which read one channel of this picture can be told apart.
+            for i in 0..<8 { ctx.setFillColor(Self.color(i % 2 == 0 ? 1 : 0, i % 3 == 0 ? 1 : 0.1, i % 4 < 2 ? 0.9 : 0, 0.7)); ctx.fillEllipse(in: CGRect(x: 40 + i * 72, y: 110, width: 60, height: 140)) }
         }
         green = try picture("green.png", 1280, 720) { ctx in
             let space = CGColorSpace(name: CGColorSpace.sRGB)!

@@ -10,8 +10,9 @@ public struct RetimeMap: Sendable {
     /// Source seconds at layer time 0.
     public let sourceStart: Double
 
-    public init(retime: Retime, sourceDuration: Double?, sourceStart: Double = 0) {
-        self.retime = retime; self.sourceDuration = sourceDuration; self.sourceStart = sourceStart
+    public init(retime: Retime, sourceDuration: Double?) {
+        self.retime = retime; self.sourceDuration = sourceDuration
+        sourceStart = retime.mode == .speed ? retime.sourceOffset : 0
     }
 
     /// Source time for a layer time, before it is limited to the clip.
@@ -53,6 +54,9 @@ public struct RetimeMap: Sendable {
 }
 
 public extension Retime {
+    /// Makes a layer time show a certain source moment, by sliding the source under the velocity curve.
+    mutating func pin(_ source: Double, at time: Double) { sourceOffset = source - speed.integral(from: 0, to: time) / 100 }
+
     /// Switches mode while keeping the same motion wherever the new mode can express it.
     mutating func setMode(_ new: RetimeMode, layerDuration: Double, sourceDuration: Double?) {
         guard new != mode else { return }

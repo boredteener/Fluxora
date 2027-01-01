@@ -23,7 +23,7 @@ jobs:
           - { name: core, only: 'FluxoraCoreTests FluxoraRenderTests/AudioTests FluxoraRenderTests/ExportTests' }
           - { name: engine, only: 'FluxoraRenderTests/GPUTests FluxoraRenderTests/CompositingTests FluxoraRenderTests/FlowTests FluxoraRenderTests/TrackingTests FluxoraRenderTests/SubjectTests' }
           - { name: effects-a, only: 'FluxoraRenderTests/EffectTests/testBlurAndDetail FluxoraRenderTests/EffectTests/testGlow FluxoraRenderTests/EffectTests/testDistort FluxoraRenderTests/EffectTests/testColor FluxoraRenderTests/EffectTests/testMatteAndUtility' }
-          - { name: effects-b, only: 'FluxoraRenderTests/EffectTests/testShakeAndTime FluxoraRenderTests/EffectTests/testTransition FluxoraRenderTests/EffectTests/testGlitch FluxoraRenderTests/EffectTests/testStylize FluxoraRenderTests/EffectTests/testGenerate' }
+          - { name: effects-b, only: 'FluxoraRenderTests/EffectTests/testShakeAndTime FluxoraRenderTests/EffectTests/testTransition FluxoraRenderTests/EffectTests/testGlitch FluxoraRenderTests/EffectTests/testStylize FluxoraRenderTests/EffectTests/testGenerate FluxoraRenderTests/PresetTests' }
     runs-on: macos-26
     timeout-minutes: 25
     steps:

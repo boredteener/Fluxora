@@ -188,10 +188,10 @@ extension EditorModel {
             let samples = try t.trackPoint(d.point, pattern: d.pattern, search: d.search, from: from, to: to) { p, _ in task.report(p) }
             guard samples.count > 1 else { throw FluxoraError.message("The spot was lost straight away. Choose one with more contrast, such as a corner.") }
             return samples
-        }, done: { [weak self] samples in self?.place(samples, of: l.id, onto: target) })
+        }, done: { [weak self] samples in self?.place(samples, of: l.id, onto: target, ending: t.ending) })
     }
 
-    private func place(_ samples: [TrackSample], of source: UUID, onto target: TrackResult) {
+    private func place(_ samples: [TrackSample], of source: UUID, onto target: TrackResult, ending: TrackEnd) {
         guard let l = comp.layer(source) else { return }
         let e = evaluator, camera = l.is3D ? e.camera(at: time) : nil
         // From the tracked layer's own pixels to where that spot is on screen.
@@ -217,7 +217,11 @@ extension EditorModel {
             select(id)
         }
         tool = .select
-        say(weak > samples.count / 5 ? "Tracked \(samples.count) frames. \(weak) of them are uncertain, so check the result." : "Tracked \(samples.count) frames")
+        switch ending {
+        case .leftPicture: say("Tracked \(samples.count) frames, until the spot left the picture")
+        case .lost: say("Tracked \(samples.count) frames, then the spot could no longer be found")
+        default: say(weak > samples.count / 5 ? "Tracked \(samples.count) frames. \(weak) of them are uncertain, so check the result." : "Tracked \(samples.count) frames")
+        }
     }
 
     /// Moves a mask with what is inside it.
@@ -296,20 +300,25 @@ extension EditorModel {
     // MARK: Retiming
 
     func setRetimeMode(_ mode: RetimeMode) {
-        let c = comp, p = project
+        let p = project
         editSelected("Time Mode") { l in
             guard l.content.canRetime else { return }
             l.retime.setMode(mode, layerDuration: l.outPoint - l.startTime, sourceDuration: p.sourceDuration(of: l))
         }
-        _ = c
         graphProp = mode == .speed ? "retime.speed" : mode == .timeRemap ? "retime.remap" : graphProp
     }
 
+    /// Same footage, played at one speed. Negative values play it backwards.
+    func setSpeed(_ percent: Double) {
+        let p = project
+        editSelected(percent < 0 ? "Reverse" : "Speed \(Int(percent)) %") { l in l.setConstantSpeed(percent, sourceDuration: p.sourceDuration(of: l), sourceFrame: p.asset(l.content.assetID)?.frameDuration ?? 0) }
+        extendToFit()
+        graphProp = "retime.speed"
+    }
+
     func applyVelocity(_ shape: Retime.VelocityShape) {
-        editSelected(shape.title) { l in
-            guard l.content.canRetime else { return }
-            l.retime.apply(shape, from: l.localTime(l.inPoint), to: l.localTime(l.outPoint))
-        }
+        let p = project
+        editSelected(shape.title) { l in l.applyVelocity(shape, sourceDuration: p.sourceDuration(of: l)) }
         graphProp = "retime.speed"
     }
 
